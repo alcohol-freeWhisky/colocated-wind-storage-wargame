@@ -1,0 +1,6 @@
+rho=0.2, days=60, hours=1440
+wind-surplus hours (sum W > K^E): 768  (0.53)
+binding hours (sum q = K^E): compliant 560 (0.39), relaxed 571 (0.40)
+extra-discharge hours: 63; of which binding 11, wind-surplus 0
+hours with an individual reserve deficit (relaxed): 428; of which binding 160, wind-surplus 164; mean price 34.7 (all hours 25.3)
+max over days of #hours with discharge and curtailment together: 0
