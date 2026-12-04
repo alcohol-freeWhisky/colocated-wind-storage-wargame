@@ -1,6 +1,6 @@
 # Experiment Report: curtailment-compensation game
 
-Readable summary of every experiment and its main results, as of 2026-11-25.
+Readable summary of every experiment and its main results, as of 2026-11-25 (revised after the Steps 1–4 review).
 - Game definition: `game_spec_v1.md` (rev. 2.5).
 - Full chronological record, including failed attempts: `EXPERIMENT_LOG.md`.
 - Code: `sim/`. Results: `results/`.
@@ -47,9 +47,9 @@ Readable summary of every experiment and its main results, as of 2026-11-25.
 | R | Pro-rata on reports | |
 | C | Capacity shares κ = K·N_i/ΣN, no reallocation | |
 | S0 | | Unchecked: pays λ × reported shortfall (minus storage if declared) |
-| S1 | | Audited: random audits α = 0.2/day; repayment + fine f per MWh of inflation beyond τ = 5% (against the owner's forecast records) and per MWh of hidden storage |
+| S1 | | Audited: each owner is audited independently with probability α = 0.2 per day (one audit per day in expectation; the spec's "one owner-day per day" gives each owner the same probability). Repayment + fine f per MWh of inflation beyond τ = 5% (against the owner's forecast records) and per MWh of hidden storage |
 | S2 | | Verified: pays λ × min(reported shortfall, estimated lost generation) |
-| S2c | | Verified, cap at the estimate: λ × min((Ŵ − k)⁺, estimated lost generation). The report no longer caps payment |
+| S2c | | Verified, cap at the estimate: λ × min((Ŵ − k)⁺, estimated lost generation), paid in every **site-congested** hour. The report no longer caps payment, so an owner can be paid with no individual instruction (v = 0) |
 | Variant I | Report-independent: the operator forecast sets trigger, shares and cap | S2 |
 
 Monitor estimate: Ŵ = W + noise (sd 4% of nameplate).
@@ -73,7 +73,7 @@ Monitor estimate: Ŵ = W + noise (sd 4% of nameplate).
 | Method | What it does |
 |---|---|
 | **Equilibrium** | Pure-strategy Nash equilibrium on the strategy grid. Sequential best response from two starts (honest; everyone at cap). Payoff = mean daily payoff over the 30 test days. Expected audit penalties. |
-| **Learning (EXP3)** | Each owner has 3 bin learners plus 1 declaration learner. Bandit feedback (own realized payoff only, sampled audits). Learned on training days for 20,000 days × 10 paired seeds; evaluated on unseen test days. |
+| **Learning (modified EXP3)** | Each owner has 3 bin learners plus 1 declaration learner. Bandit feedback (own realized payoff only, sampled audits). 20,000 rounds × 10 paired seeds; each round is a day **resampled from the 30 training days** (not 20,000 independent days); evaluated on unseen test days. Rewards are centred on the honest-revenue baseline and scaled by a running mean of their absolute value (which includes the current reward), with no clipping in v2. This is a **modified EXP3**: the standard regret guarantee does not apply, so regret is measured exactly instead. **Primary reward: the owner's daily payoff** (pre-registered, exact). Bin-hour attribution is a faster approximation, reported as robustness. |
 | **Regret** | Per learner, exact: best fixed action in hindsight vs realized, computed by counterfactual replay. Not the same as the equilibrium deviation gain, which is reported separately. |
 | **Theory checks** | Finite differences of the simulated payoff vs the closed forms P1–P3 and P2c. |
 
@@ -89,7 +89,7 @@ Monitor estimate: Ŵ = W + noise (sd 4% of nameplate).
 
 ### 4.1 Validation: code and math agree
 
-**67/67 unit tests pass.**
+**78/78 tests pass** (67 engine and theory tests + 11 worked-example tests).
 
 | Check | Result |
 |---|---|
@@ -97,7 +97,7 @@ Monitor estimate: Ŵ = W + noise (sd 4% of nameplate).
 | P1: S0 marginal gain from inflation = λ(1−a) + p̂a (R), λ (C), with a = KS/L² | Matches finite differences at p = 40, 10, −20; fails at p = −200 under R, as predicted |
 | P2: S2 marginal = (p−λ)a (R), 0 (C), plus trigger/cap/charging channels | Matches |
 | P2c: S2c marginal = (p−λ)a (R), p−λ (C, report below share) | Matches; it predicts **under-reporting** when λ > p |
-| P3: deterrence threshold α·z·(λ+f) ≥ λ (C, and hidden storage) | Reproduced exactly: f* = 4λ at α = 0.2 |
+| P3: deterrence threshold α·z·(λ+f) ≥ λ (C, and hidden storage) | Reproduced exactly: f* = λ(1/(αz) − 1) = 4λ at α = 0.2, z = 1. Conditional on random audits, perfect detection and access to forecast records |
 | Variant I | Every report deviation leaves all payoffs unchanged (to 0.0) |
 | Accounting | Energy balance, Σx ≤ K, overpayment decomposition sums exactly |
 
@@ -133,6 +133,10 @@ k$/day unless stated. Δ is measured against all-honest reports under the same m
 - All-honest reports pay 13.1–15.8k $/day.
 - Physical congestion is 10.7 h/day.
 - All 32 equilibrium runs converged, with 0 deviation gain on the grid.
+- **S0 payment is a closed form.** With every owner at cap, every hour is congested and the claimed reduction sums to L − K under both R and C, so paid = λ·24·(Σ(N+P) − K) = **129,956.0 $/day**, equal to the simulation. This is why T1 and T4 pay the same.
+- **Paper congestion of 13.3 h/day = 24 − 10.7**: every hour is triggered. This holds for T1, T3, T4, T6 and T6c. Honest reports give 1.6 h/day.
+- **S0 realized bias is largest in the low bin**, not the high bin: everyone reports cap in every bin, and the room above the forecast, (N+P−μ)/N, is 1.03 / 0.72 / 0.48 (low / mid / high).
+- **S1 is deterrence beyond τ, not honesty.** At f = 5λ owners inflate exactly to τ and still receive 5.8k $/day overpayment.
 
 **Expected audit recovery:** 1.2k (f = 5λ) and 11.2k (T5 f = 3λ) $/day.
 
@@ -157,9 +161,9 @@ Identity: contract-eligible + report-cap gap = physical (instructed hours). It h
 | Variant I | 13.3 | 13.3 | 1.9 | 15.2 | 1.2 (40 MWh) |
 
 **Reading the table:**
-- Under S2c, owners under-report, so the *reported* shortfall shrinks. The contract-eligible figure falls, but physical lost generation does not.
-- S2c pays close to physical lost generation. It is not exact, because the estimate is noisy.
-- Variant I's total underpayment is 2.5k (instructed hours) + 1.2k (uninstructed) = **3.7k $/day gross**.
+- "Instructed hours" in this table means **site-congested** hours.
+- **Under S2c the report-cap gap is a diagnostic**, the distance to the old report-based benchmark. It is **not** a shortfall of S2c, because S2c does not use the report cap. S2c's actual settlement errors are small: 1.3k over / 1.0k under (T3c) and 1.5k / 1.2k (T6c) $/day. They come from the noisy estimate.
+- **Variant I: 3.7k $/day gross underpayment** = 2.5k in congested hours (forecast-based cap) + 1.2k of curtailment that was never instructed. Net of 0.6k overpayment, the settlement error is 3.1k $/day.
 
 **Market value of exports.** Changes are small against ~59.6k $/day: T1 −9; T3 +232; T6 +235; T3c +115; T6c −722 $/day. The measured damage is mainly **financial (transfers)**, not lost market value.
 
@@ -197,36 +201,36 @@ Storage raises the stakes but does not cause the incentive.
 - **Capacity shares (C):** owners split roles. Some report cap to keep congestion on (22–24 h/day); the others under-report to be paid for curtailment.
 - At −0.5, T6c loses ~16% of exports.
 
-### 4.6 Learning (contextual EXP3, v2, unclipped rewards)
+### 4.6 Learning (modified EXP3, v2, unclipped rewards)
 
-Final policies on test days. Bias as a share of nameplate; seed 95% CI half-widths ≤ 0.02. Uniform play (Variant I) gives 0.26 / 0.21 / 0.17 from headroom alone: high-wind hours have less room below the cap. Read bias against that baseline.
+Final policies on test days. Bias as a share of nameplate. Seed 95% CI half-widths ≤ 0.02; they measure **algorithm randomness only** (same days, same data), not empirical uncertainty.
 
-| Treatment | Bias low / mid / high (bin rewards) | Dominant options | Matches equilibrium? |
-|---|---|---|---|
-| T1 R/S0 | 1.01 / 0.71 / 0.45 | cap 0.98 / 0.96 / 0.56; hide 0.62 | Yes (saturation) |
-| T2 R/S1 f=5λ | 0.01 / 0.05 / 0.05 | {0, τ} 0.78 / 0.83 / 0.74; declare 0.59 | Yes (flat at tolerance) |
-| T5 C/S1 f=3λ | 0.02 / 0.58 / 0.38 | {0, τ} 0.80 low; cap 0.62 / 0.40 | Yes (fails only in congested bins) |
-| T3 R/S2 | 0.70 / 0.60 / 0.04 | ≥0.25 in low/mid; ≤τ 0.73 high | Yes (falls with congestion) |
-| T6 C/S2 | 0.81 / 0.50 / 0.29 | ≥0.25 everywhere | Yes |
-| T3c R/S2c | 0.46 / 0.35 / **−0.07** | −0.1 high: 0.81 | Yes (**reversal**) |
-| T6c C/S2c | 0.36 / 0.16 / 0.17 | high ≈ uniform | Not learned (near-indifference, see below) |
-| Variant I | 0.26 / 0.22 / 0.17 | uniform; regret exactly 0 | Yes (invariance) |
+**Headroom baseline.** Uniform play over the 7 options gives 0.26 / 0.22 / 0.17 (low / mid / high), because high-wind hours have less room below the cap. Variant I learners stay exactly there. Read every bias against this baseline.
 
-**Daily-payoff rewards** give the same sign for every pattern, but learn more slowly.
+| Treatment | Daily reward (primary) | Bin reward (robustness) | Equilibrium | Learning vs equilibrium (daily) |
+|---|---|---|---|---|
+| T1 R/S0 | 1.00 / 0.45 / 0.44 | 1.01 / 0.71 / 0.45 | 1.03 / 0.72 / 0.48 (cap) | Low and high match; mid incomplete (cap mass 0.41) |
+| T2 R/S1 f=5λ | 0.01 / 0.09 / 0.05 | 0.01 / 0.05 / 0.05 | τ everywhere | Near τ; mid partly (mass on {0, τ} 0.46) |
+| T5 C/S1 f=3λ | 0.04 / 0.29 / 0.36 | 0.02 / 0.58 / 0.38 | τ / cap / cap | Yes: fails only in congested bins |
+| T3 R/S2 | 0.41 / 0.25 / 0.04 | 0.70 / 0.60 / 0.04 | 0.1–cap / 0.5–cap / 0–τ | Direction yes; mid only at baseline |
+| T6 C/S2 | 0.47 / 0.30 / 0.29 | 0.81 / 0.50 / 0.29 | 0.5–cap / 0–cap / 0.25–0.5 | Yes: above baseline in all bins |
+| T3c R/S2c | 0.28 / 0.17 / **−0.07** | 0.46 / 0.35 / **−0.07** | 0–0.5 / 0–0.1 / −0.1 | High-bin **reversal** yes (P(−0.1) ≈ 0.8) |
+| T6c C/S2c | 0.30 / 0.21 / 0.17 | 0.36 / 0.15 / 0.17 | 0.05–cap / 0–cap / −0.1 to 0.05 | **Not learned** (at baseline) |
+| Variant I | 0.26 / 0.21 / 0.17 | 0.26 / 0.22 / 0.17 | any | Yes: regret exactly 0 |
 
-**Pre-registered predictions:**
+Daily and bin rewards give the same sign for every pattern. Bin rewards learn faster and give larger bias (about twice as large under S2).
 
-| Predictions | Result |
+**Pre-registered predictions (daily reward primary):**
+
+| Prediction | Result |
 |---|---|
-| L3, L4, L5, L6 | Met |
-| L1, L2 | Met with bin rewards; partial with daily rewards |
-| L7 | Not learned, explained |
-| L8 | Invariance exact; slope criterion misspecified (headroom) |
-| L9 | Regret falls for bias learners; slowly or not at all for declaration learners |
+| L3, L4, L5, L6 | **Met** under both rewards (4 of 9 outright) |
+| L1 S0 saturation, L2 S1 flat at τ | Met with bin rewards only; **partial** with daily (mid bin) |
+| L7 C/S2c deflation | **Not learned**. With floor −0.1, deflation changes k = min(ℓ, κ) in only 9% (train) / 15% (test) of high-bin owner-hours, so options pay almost the same |
+| L8 Variant I | Invariance exact. The "no slope" criterion was misspecified (headroom) and corrected after the run |
+| L9 regret falls | Mostly met for bias learners; declaration learners fall slowly or not at all |
 
-**Why T6c is not learned.** Under C, the allocation is min(report, share). A −0.1 report falls below the share in only 9% of high-bin owner-hours, so the options pay almost the same (regret 14 $/round).
-
-**Distance to equilibrium.** Learned modal profiles are approximate equilibria: mean maximum deviation gain 30–670 $/day, against ~15k $/day profit per owner.
+**Approximate, not exact, equilibrium learning.** Learned modal profiles have mean maximum deviation gains of 30–670 $/day (profit ~15k $/day per owner). Storage declaration is learned slowly: P(hide) under S0 is 0.62–0.66.
 
 **Outcomes of learned play (k$/day):**
 
@@ -243,32 +247,122 @@ Final policies on test days. Bias as a share of nameplate; seed 95% CI half-widt
 
 ## 5. Theory vs simulation
 
-| Result | Theory | Simulation | Status |
-|---|---|---|---|
-| P1: unchecked pay rewards inflation | Marginal λ(1−a) + p̂a (R), λ (C) | Cap everywhere; learners saturate | Confirmed |
-| P2: verified pay leaves 3 channels | Trigger, cap, charging permission | Inflation in low/mid bins; 13 paper-congestion h/day | Confirmed; channels larger than expected |
-| P2c: cap at estimate reverses the sign | (p−λ)a (R), p−λ (C) < 0 when λ > p | Under-reporting in the high bin; learners find it (R) | Confirmed; **not local** under C |
-| P3: deterrence threshold f* = 4λ | α(λ+f) ≥ λ | τ everywhere at 5λ; failure at 3λ under C | Confirmed exactly, in equilibrium and learning |
-| Weak IC of Variant I | Reports irrelevant | Payoffs identical to 0.0; learners stay uniform | Confirmed exactly |
-| P4: two-rate settlement | λ_q − λ_c per hidden MWh | – | Not run |
+Code: `sim/theory.py` (closed forms), `sim/theory_examples.py` (worked examples, run with the engine), `sim/tests/test_engine.py` (tests).
+
+### 5.1 What the assumptions give
+
+Assumptions (A), spec §9: the hour's congestion state is fixed, rivals' reports are fixed, the report cap does not bind, and the owner can fill its share. Notation: a = K·S/L² ∈ (0,1), with S = rivals' reports and L = total reports.
+
+| Result | Statement | How strong |
+|---|---|---|
+| **T0** S0 total payment | If every report exceeds its share in every hour, Σv = L − K under R and C, so paid = λ·Σ_t (L_t − K) | **Exact, global**; does not depend on wind |
+| **P1** S0 | ∂U/∂ℓ = λ (C, ℓ > κ); λ(1−a) + p̂a (R) | C: linear, so **cap is the best report** while the hour stays congested. R: same if p̂ ≥ 0; can fail at very negative prices |
+| **P2** S2 | C: 0 inside a congested hour. R: (p−λ)a. Three channels remain: **trigger** (+(λ−p) per induced lost MWh), **cap** (+λ per MWh while v < lost), **charging** (+V_s per stored MWh) | Signs exact. **Which channel wins in each bin is not derived**; it depends on prices and forecast errors |
+| **P2c** S2c | R: (p−λ)a. C with ℓ < κ: p − λ, constant down to ℓ = 0 while L > K | C: the optimum is a **corner** (ℓ = 0) that needs another owner to keep L > K, so **roles split**. R: limited because owners are pivotal for the trigger |
+| **P3** S1 | C: inflation beyond τ pays iff αz(λ+f) < λ, i.e. f < f* = λ(1/(αz) − 1). R: threshold λ + (p−λ)a. Within τ only the repayment αzλ < λ applies, so owners inflate to τ. Hidden storage: α(λ+f) ≥ λ | C: **exact, linear**. R: **local**, varies by hour. Conditional on random audits, z and the records-based fine |
+| **VI** Variant I | Reports enter no payoff, so every report gives the same payoff (weak IC, not strict truth) | **Exact by construction** |
+| **ID** Accounting | min(v, y) + (y − v)⁺ = y | Algebraic identity |
+| **HR** Headroom | Cap bias (N+P−μ)/N falls as μ rises | Exact |
+
+**Not given by the theory:**
+- existence or uniqueness of pure equilibria (a finite game guarantees only mixed equilibria; multiple pure equilibria were found);
+- the size of each P2 channel by bin, and the energy and market-value effects;
+- learning convergence. Even standard no-regret learning only guarantees that time-averaged play approaches **coarse correlated equilibria**, not Nash. Our modified EXP3 has no guarantee.
+
+### 5.2 How well simulation matches
+
+| Result | Theory predicts | Equilibrium | Learning (daily) | Match |
+|---|---|---|---|---|
+| T0 | 129,956.0 $/day | 129,956.0 (R and C) | 118–125k (not fully at cap) | **Exact** |
+| T0 paper congestion | 24 − 10.7 = 13.3 h if all hours triggered | 13.3 (T1, T3, T4, T6, T6c) | 9.6–13.3 | **Exact** |
+| P1 + HR | Cap in every bin; realized bias = headroom | 1.03 / 0.72 / 0.48 | 1.00 / 0.45 / 0.44 | **Exact** (eqm); learning incomplete in mid |
+| P2 inside the hour, C | No gain | T6 has payoff-identical equilibria | – | Consistent |
+| P2 trigger channel | Inflate where congestion is uncertain | Low/mid inflated; all 24 h triggered | Low above baseline (T3 0.41, T6 0.47) | **Direction**; size numeric |
+| P2 vs P2c (cap channel removed) | High bin: p < λ in 84–88% of hours → deflate once the cap channel is gone | T3 0–τ → T3c −0.1 | 0.04 → −0.07 | **Direction** |
+| P2c not local (C) | Corner + role split | Role split; −426 / −454 MWh/day at floor −0.5 | Not learned at floor −0.1 | Equilibrium **qualitative**; learning no |
+| P3 (C) | f* = 4λ | 5λ: τ everywhere; 3λ: fails in mid/high | T5 3λ: 0.04 / 0.29 / 0.36 | **Exact** |
+| P3 (R) | Threshold varies by price | 3λ: two equilibria (all-τ, or mid inflation) | – | Consistent |
+| P3 within τ | Inflate exactly to τ | τ everywhere at 5λ | Mass on {0, τ} | **Exact** |
+| P3 storage | Declare iff f ≥ 4λ | Declare at 5λ; hide at 3λ (T5) | P(declare) 0.57 (T2 5λ) | Eqm **exact**; learning slow |
+| VI | Invariance | Any profile | Regret exactly 0 | **Exact** |
+| ID | Identity | Holds in all treatments | – | **Exact** |
+| HR | Uniform baseline | 0.26 / 0.22 / 0.17 | Variant I 0.26 / 0.21 / 0.17 | **Exact** |
+| P4 | λ_q − λ_c per hidden MWh | – | – | Not run |
+
+**Summary:** every closed form matches the simulation exactly where it applies. The theory signs every channel, but the simulation is needed to rank them by bin and to size energy effects. Learning reproduces the directions, with smaller magnitudes under the primary daily reward, and misses two weak incentives (T6c deflation, storage declaration).
+
+### 5.3 Worked examples
+
+Toy site: two owners, nameplate N = (10, 5), limit K = 9, capacity shares κ = (6, 3), λ = 30 $/MWh, one hour, no batteries, true wind = forecast = estimate unless stated. All numbers are engine outputs (`python -m sim.theory_examples`).
+
+**E1, P1 (S0 rewards inflation).** Congested hour, W = (8, 4), p = 40. Owner 2 reports 6 instead of 4.
+- C: share stays 3; claimed reduction 1 → 3; payment 30 → 90. Gain **+60 = λ × 2**.
+- R: share 3 → 3.86, so +0.86 MWh exported and payment 30 → 64.3. Gain **+68.6**. Marginal at the honest report: λ(1−a) + pa = 15 + 20 = 35 $/MWh (a = 0.5).
+
+**E2, T0 (S0 pays reports, not wind).** Both owners report nameplate (10, 5); real wind is (2, 1), so nothing is curtailed. Paid **180 = λ(L − K) = 30 × 6** under both R and C. On the real data the same formula gives 129,956.0 $/day, equal to the simulation.
+
+**E3, P2 (S2 inside a congested hour).** As E1, under S2.
+- C: gain **0**.
+- R: gain **+8.6** at p = 40 and **−8.6** at p = 20, i.e. (p − λ) × 0.86.
+
+**E4, trigger channel.** W = μ = (4, 4): total 8 < K = 9, no real congestion. p = 10, C/S2. Owner 2 reports 5.5: the hour is triggered, 1 MWh is curtailed and paid 30. Gain **+20 = (λ − p) × 1**. The payment is accurate (1 MWh was truly lost), but the loss was created by the report. This is the 13.3 h/day of paper congestion under S2.
+
+**E5, cap channel.** Owner 2 under-forecasts honestly: μ₂ = 4, W₂ = 5. C/S2, p = 40. It loses 2 MWh but is paid **30** (cap v = 1). Reporting 5 raises the payment to 60: **+30**. Honest owners are underpaid; inflating corrects their own payment.
+
+**E6, charging channel.** As E4, but owner 2 has an empty battery and a stored MWh is worth V_s = 34 $. Reporting 5.5 creates an instruction, which permits charging: 1 MWh is stored instead of exported. Gain **+24 = V_s − p**.
+
+**E7, P2c (under-reporting and role split).** C/S2c, W = (8, 4), p = 10 < λ.
+
+| Reports (owner 1, owner 2) | Congested | Payoff 1 | Payoff 2 | Site export (MWh) |
+|---|---|---|---|---|
+| (8, 4) honest | yes | 120 | 60 | 9 |
+| (8, 2) | yes | 120 | 80 | 8 |
+| (8, 0) | **no** | 80 | 3.3 | 8.3 |
+| (10, 0) | yes | 120 | **120** | **6** |
+
+- Owner 2 gains λ − p = 20 per MWh under-reported. It is paid with **no individual instruction** (v₂ = 0).
+- Alone, reporting 0 ends the congestion (pivotal), which limits deflation under R.
+- If owner 1 inflates to 10, which costs it nothing, owner 2 is paid 120 and site exports fall by a third while the line has spare room. This is the T6c role split.
+
+**E8, Variant I (report-independent).** Owner 2's payoff is identical for every report from 0 to 10 (spread 0.0). Its costs:
+- (a) honest under-forecast (μ₂ = 4, W₂ = 5): 2 MWh lost, paid 30 → **underpaid 30**;
+- (b) forecast (5, 3) sums to 8 < K but true wind (6, 4) sums to 10: no instruction, 1 MWh curtailed, **paid 0**.
+
+**E9, P3 (deterrence, C/S1, α = 0.2).** Expected gain per MWh beyond τ = λ − αz(λ + f):
+
+| | f = 3λ | 4λ | 5λ | Threshold f* |
+|---|---|---|---|---|
+| z = 1 | +6 | 0 | −6 | 4λ |
+| z = 0.5 | +18 | +15 | +12 | 9λ |
+
+With imperfect detection the threshold more than doubles.
+
+**E10, P3 under R.** R/S1, f = 3λ, a = 0.5. Marginal gain from inflation: **+11 at p = 40, −19 at p = −20** (theory: λ + (p − λ)a − α(λ + f)). The same fine deters in some hours and not in others. This explains the two equilibria under R at 3λ.
+
+**R3, headroom (real data).** Cap bias by bin is 1.03 / 0.72 / 0.48 (= T1 equilibrium bias). Uniform play gives 0.26 / 0.22 / 0.17. A falling raw bias across bins is therefore not evidence of a strategic pattern on its own.
 
 ---
 
 ## 6. Main findings
 
-1. **Unchecked self-reported compensation is fully exploited.** Owners report the maximum; payments are 8× eligible (130k vs 16k $/day). The damage is financial, not physical.
-2. **Audits work when the fine clears the threshold.** At f = 5λ, owners stop exactly at the tolerance and declare storage. At 3λ, C fails in congested bins. Theory, equilibria and learning agree.
-3. **Verifying claims is not enough while reports still decide when and how much compensation is available.**
+1. **Unchecked compensation pays reports, not wind.** All owners report cap in every bin. The payment is λ·24·(Σ(N+P) − K) = 130.0k $/day under both rules, against 16.1k of physical lost generation. Realized bias is largest in the low bin (headroom).
+2. **Audits deter inflation beyond the tolerance, when the fine clears a conditional threshold.** f* = λ(1/(αz) − 1) = 4λ at α = 0.2 and perfect detection; 9λ if half of violations are detected. At 5λ owners inflate exactly to τ and declare storage, and 5.8k $/day overpayment remains. At 3λ, C fails in congested bins.
+3. **Verification (S2) fixes the money, not the reports.** Overpayment falls from 113.9k to 2.4–2.8k $/day (−98%), but owners still inflate in low/mid bins, and every hour is triggered: 13.3 h/day of congestion without physical congestion (honest: 1.6).
 
    | Where the report still enters | What owners do |
    |---|---|
-   | Trigger | Inflate to create instructions (13 h/day of paper congestion) |
+   | Trigger | Inflate to create instructions |
    | Payment cap | Inflate to lift it; honest owners are underpaid |
-   | Allocation | Under-report to be paid for curtailment (S2c). Under capacity shares this becomes severe: up to 16% of exports lost |
+   | Allocation | Under-report to be paid for curtailment (S2c). Under capacity shares this becomes severe: up to 16% of exports lost (floor −0.5, one of two equilibria) |
 
-4. **Among the mechanisms tested, only the report-independent design (Variant I) removes the reporting incentive.** It pays for it in accuracy: 3.7k $/day gross underpayment from forecast errors. **Strategic robustness and settlement accuracy are different objectives.**
-5. **Learning owners discover these incentives on their own.** The bias–congestion relationship saturates, stays flat, falls or reverses, by mechanism, as predicted.
-6. **Storage amplifies but does not cause the problem.** The battery rule drives the energy effects (0–77 MWh/day), not the incentives.
+4. **Partial reforms move the incentive.** Removing the report cap (S2c) closes inflation through the cap and opens under-reporting through the allocation.
+5. **Among the mechanisms tested, only the report-independent design (Variant I) removes the reporting incentive.** It costs accuracy: 3.7k $/day gross underpayment (3.1k net) from forecast errors and uninstructed curtailment. **Strategic robustness and settlement accuracy are different objectives.**
+6. **Adaptive owners largely reproduce the equilibrium patterns, approximately.** Under the primary daily reward the directions match (saturation, flat at τ, falling, reversal), with smaller magnitudes. Two weak incentives are not learned: T6c under-reporting and storage declaration.
+7. **Storage amplifies but does not cause the problem.** The battery rule drives the energy effects (0–77 MWh/day), not the incentives.
+
+**Conclusion.** Verification of curtailment claims is necessary but not sufficient when reports also set the instructions, the allocation or the eligibility for compensation. It removes almost all overpayment, but not inflated reports or instructions without physical congestion. Partial reforms can suppress one reporting incentive and expose another. Report independence removes these incentives in the tested design, but introduces forecast-driven settlement errors. Adaptive learning largely reproduces the mechanism-specific patterns predicted by the equilibrium analysis.
+
+These are simulation results for a hypothetical contract on one ERCOT-calibrated site, not observed market losses.
 
 ---
 
@@ -286,33 +380,46 @@ Final policies on test days. Bias as a share of nameplate; seed 95% CI half-widt
 | Pre-registration miss | The trigger channel applies to R/S2 too (I4) |
 | Learning v1 clipped rewards; audit learners drifted to cap | Unclipped v2. Treatments without fines identical; audits now match theory |
 | Learning test "no slope under Variant I" | Misspecified (headroom); use the Variant I baseline |
+| **Review of Steps 1–4 (this revision):** | |
+| "S0 inflation largest in high-congestion hours" | Wrong: cap in every bin; realized bias largest in low (headroom) |
+| "Audits eliminate inflation"; "f* = 4λ makes owners honest" | Deterrence beyond τ only; threshold conditional on α, z, records |
+| "S2 removes inflation" | Wrong: S2 removes overpayment, not inflation or paper congestion |
+| S2c report-cap gap called a shortfall | Diagnostic against the report-based benchmark only |
+| Variant I "3.7k underpayment" | Gross; net 3.1k |
+| "5 of 9 predictions met"; bin rewards shown as headline | 4 met outright; daily reward (pre-registered primary) now leads |
+| "EXP3" | Modified EXP3 (adaptive scaling, unbounded rewards); no standard guarantee |
+| Audit sampling | Code: independent per owner, α = 0.2; spec: one owner-day per day. Same per-owner probability; equilibria unaffected |
 
 ## 8. Limitations
 
 - One site, 30 test days, one season. Hypothetical owners and contract.
-- Equilibria hold on the strategy grid only. Thresholds are conditional on α = 0.2, z = 1 and access to the owners' forecast records (a strong assumption).
+- Equilibria hold on the strategy grid only; several are not unique.
+- Thresholds are conditional on random audits, α = 0.2, z = 1 and access to the owners' forecast records (a strong assumption).
 - The honest forecast is day-ahead (COP), and the mid bin is miscalibrated out of sample.
 - Battery behaviour follows a fixed rule; it is not optimized.
 - Energy and market value are not welfare.
-- Learning runs keep −0.1 as the lowest option, so S2c under-reporting from learning is a lower bound.
-- Storage-declaration learning is slow.
+- Learning: modified EXP3 without a regret guarantee; 20,000 rounds resample 30 training days; seed CIs show only algorithm randomness. The −0.1 floor makes S2c learning a lower bound.
 
-## 9. Next steps
+## 9. Next steps (review priorities)
 
-1. Sensitivity: λ, f, forecast accuracy (σ of the estimate), and learning with a −0.25 floor.
-2. Quantify the robustness–accuracy trade-off across designs.
-3. If time allows: two-rate settlement (P4).
-4. Consolidate figures for the report and slides (Dec 10).
+| Priority | Item |
+|---|---|
+| P1 | Fixed-scale EXP3 validation (action-independent reward bound), daily reward only |
+| P1 | Sensitivity to λ (15, 60), detection z < 1, and estimate error σ_est: equilibrium solves |
+| P1 | Mechanism comparison figure: deviation gains, settlement accuracy, paper congestion, energy/market value |
+| P2 | Learning with the −0.25 floor (T6c) |
+| Drop | Two-rate settlement (P4), new markets, attacks or algorithms |
 
 ## 10. Files
 
 | File | Content |
 |---|---|
 | `sim/engine.py`, `sim/params.py`, `sim/data.py` | Model, parameters, data |
+| `sim/theory.py`, `sim/theory_examples.py` | Closed forms; worked examples E1–E10 and real-data checks |
 | `sim/equilibrium.py`, `sim/run_step3.py` | Equilibria and core experiments |
 | `sim/run_step3c.py` | Accounting reconciliation, market value, deflation-floor check |
 | `sim/learning.py`, `sim/run_step4.py` | EXP3 learning and analysis (`STEP4_VERSION=v2`) |
-| `sim/tests/test_engine.py` | 67 tests |
+| `sim/tests/test_engine.py` | Unit and theory tests |
 | `results/step3_summary.csv`, `step3_profiles.json` | Equilibrium results |
 | `results/step3c_*.csv` | Accounting and deflation-floor results |
 | `results/step4_v2/*.csv` | Learning results (`results/step4/` = v1, clipped) |

@@ -533,3 +533,37 @@ Learning owners **independently discover each mechanism's incentive** where it i
 The one non-learned case (C/S2c) is a near-indifference that the math explains. It becomes a strong incentive once deeper deflation is allowed (Step 3c).
 
 **Methodological finding.** Bounded-reward bandits (clipping) understate rare large penalties. In v1, S1 learners drifted to cap. In the S1 analysis, the learning model's reward normalization is part of the result.
+
+---
+
+## Step 4r: Review of Steps 1–4, corrections and theory examples (2026-11-25)
+
+**Input.** External review of Steps 1–4 (claims to correct, learning-method concerns, consistency checks). Each point was checked against code and results before changing anything.
+
+**Corrections accepted (all verified):**
+
+| Claim | Correction | Evidence |
+|---|---|---|
+| S0 inflation largest in high-congestion hours | Cap in every bin; realized bias largest in the low bin | Cap headroom (N+P−μ)/N = 1.03 / 0.72 / 0.48 = T1 equilibrium bias |
+| Audits eliminate inflation; f* = 4λ gives honesty | Deterrence beyond τ only; f* = λ(1/(αz) − 1), conditional on random audits, z and forecast records | T2 5λ: τ everywhere, 5.8k $/day overpaid |
+| S2 removes inflation | S2 removes overpayment (113.9k → 2.4–2.8k), not inflation or paper congestion | T3 low/mid 0.1–cap / 0.5–cap; 13.3 h/day |
+| S2c report-cap gap (5.6–6.3k) is a shortfall | Diagnostic against the report-based benchmark; actual S2c errors 1.3/1.0k (T3c), 1.5/1.2k (T6c) | `step3c_accounting.csv` |
+| S2c pays only instructed owners | Pays in every site-congested hour, also with v = 0 | `engine.py` S2c branch |
+| Variant I underpayment 3.7k | Gross; net of 0.6k overpayment = 3.1k | |
+| 5 of 9 predictions met | 4 outright (L3–L6); L8 only under the corrected criterion | |
+| Bin-reward numbers as headline | Daily reward was pre-registered as primary (Step 4 design); report now leads with daily | Daily T3 0.41/0.25/0.04 vs bin 0.70/0.60/0.04 |
+| "EXP3" | Modified EXP3: running-mean scaling that includes the current reward, unbounded rewards; no standard regret guarantee (regret is measured exactly instead) | `learning.py` |
+| Audit sampling | Code audits each owner independently (α = 0.2); spec says one owner-day per day. Same per-owner probability; expected-penalty equilibria unaffected | `learning.py`, spec §7 |
+
+One reviewer claim was not made by us ("owners discover every incentive"); its substance is right and is now stated (T6c and storage declaration not learned).
+
+**New closed-form checks (exact):**
+- S0 with all owners at cap: Σv = L − K under R and C, so paid = λ·24·(Σ(N+P) − K) = 129,956.0 $/day = simulated (R and C).
+- Paper congestion when every hour is triggered = 24 − 10.70 = 13.30 h/day = T1, T3, T4, T6, T6c.
+- Uniform-play headroom baseline 0.26 / 0.22 / 0.17.
+
+**Worked examples.** `sim/theory_examples.py` computes E1–E10 (two-owner toy) with the engine; `sim/tests/test_theory_examples.py` asserts them (11 tests). Every example equals its closed form. Tests: 78/78 pass.
+
+**Report.** `EXPERIMENT_REPORT.md` revised: §4.3–4.4 notes, §4.6 (daily primary), new §5 (what theory derives, match table, examples), §6 findings and conclusion, §7–9.
+
+**Not done here (next):** fixed-scale EXP3 validation; λ, z, σ_est sensitivity; mechanism comparison figure; learning with the −0.25 floor.
