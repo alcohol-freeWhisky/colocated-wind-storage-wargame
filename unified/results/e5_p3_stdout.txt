@@ -1,0 +1,104 @@
+rows=1500 wall=1.5 min
+
+== Certification: max (UB - LB) per mode, and max (V_rob - U_L) (should be <= eps of a^L) ==
+               g1     g2     g3  resid
+rho mech                              
+0.2 C0      0.000  0.000  0.000  0.000
+    C1      0.000  0.000  0.000  0.258
+    NC      0.000  0.000  0.000  0.000
+    PR-R1a  0.100  0.100  0.100  0.479
+    PR-R2a  0.099  0.099  0.099  0.579
+
+######## rho = 0.2 ########
+
+== Private gains per operator-day ($): mean over days [95% CI of G]; G = G_flex + G_viol (+resid) ==
+  NC      op1: G    58.0 [  30.7, 106.1] flex    0.0 viol   58.0
+          op2: G   250.8 [ 199.9, 297.7] flex    0.0 viol  250.8
+          op3: G   240.5 [ 177.7, 326.8] flex    0.0 viol  240.5
+          op4: G    99.0 [  78.8, 118.5] flex    0.0 viol   99.0
+          op5: G    71.0 [  38.4, 129.3] flex    0.0 viol   71.0
+  C0      op1: G    50.4 [  22.1,  98.0] flex    0.0 viol   50.4
+          op2: G   195.5 [ 136.1, 253.7] flex    0.0 viol  195.5
+          op3: G   208.2 [ 142.8, 292.1] flex    0.0 viol  208.2
+          op4: G    86.4 [  62.8, 109.2] flex    0.0 viol   86.4
+          op5: G    64.9 [  32.0, 122.7] flex    0.0 viol   64.9
+  C1      op1: G    51.7 [  23.4,  99.6] flex    0.0 viol   51.7
+          op2: G   212.5 [ 154.5, 261.3] flex    0.0 viol  212.5
+          op3: G   207.5 [ 141.6, 292.0] flex    0.0 viol  207.5
+          op4: G    87.1 [  63.8, 107.3] flex    0.0 viol   87.1
+          op5: G    65.4 [  32.5, 123.1] flex    0.0 viol   65.4
+  PR-R1a  op1: G    53.0 [  25.0, 101.4] flex    3.9 viol   49.1
+          op2: G   202.3 [ 148.1, 250.9] flex   12.7 viol  189.6
+          op3: G   195.3 [ 129.8, 279.6] flex   12.8 viol  182.4
+          op4: G    83.6 [  61.7, 104.0] flex    7.9 viol   75.6
+          op5: G    64.8 [  31.6, 123.1] flex    4.9 viol   59.8
+  PR-R2a  op1: G    56.7 [  29.2, 105.0] flex   12.7 viol   43.9
+          op2: G   222.0 [ 169.4, 268.9] flex   51.8 viol  170.1
+          op3: G   214.2 [ 149.6, 297.2] flex   51.0 viol  163.1
+          op4: G    92.6 [  71.5, 112.2] flex   28.8 viol   63.8
+          op5: G    69.1 [  36.5, 126.8] flex   15.8 viol   53.2
+
+== Totals over operators ($/day, mean): G, G_flex, G_viol, planner released value B0({k}) - B0(none) ==
+            G  G_flex  G_viol  rel_B0  rel_B1   G_eq
+mech                                                
+C0      605.4     0.0   605.4   619.6   605.4  605.4
+C1      624.1     0.0   624.1   619.6   605.4  624.1
+NC      719.3     0.0   719.3   719.3   605.4  719.3
+PR-R1a  598.9    42.2   556.5   619.6   605.4  602.1
+PR-R2a  654.6   160.1   494.0   619.6   605.4  653.5
+
+== Who gains and who pays (sum over operators k of single-deviator outcomes, $/day mean) ==
+            G  dU_rivals  gain_sysenergy  gain_from_rivals  gain_degradation  dJ = J^D - J^L
+mech                                                                                        
+C0      605.4        0.0           730.8               0.0            -125.4           605.4
+C1      624.1      -45.8           710.6              45.8            -132.3           578.3
+NC      719.3        0.0           919.8               0.0            -200.5           719.3
+PR-R1a  598.9      -61.5           693.3              61.5            -155.9           537.5
+PR-R2a  654.6     -109.2           656.0             119.5            -120.9           545.4
+
+== Violation size (per operator-day means over all k): deficit MWh-h, hours below floor, max unavailable MW ==
+        deficit      F  dH_max  deficit_eq
+mech                                      
+C0       15.600  5.450   2.007      15.261
+C1       16.923  5.640   2.066      16.794
+NC       28.690  8.837   2.883      28.690
+PR-R1a   10.608  3.593   2.134      10.603
+PR-R2a    9.502  3.160   1.749       9.486
+
+== Matched planner decomposition, mean per operator-day ($): J^D - J^ref(none) = released - coordination loss ==
+   (ref = B1 contractual planner for C0, B0 aggregate planner otherwise; NC uses the uncapped planner)
+           lhs  released   coord
+mech                            
+C0      121.08    121.08   -0.00
+C1      -64.85    123.92  188.77
+NC      143.87    143.87    0.00
+PR-R1a -381.76    123.92  505.68
+PR-R2a -257.96    123.92  381.88
+  check: min coordination loss over rows (must be >= -1e-6): -0.000000
+
+== Informed controller that enforces the floor: deviator payoff vs V_robust (mean $/op-day) ==
+          mean     max
+mech                  
+C0      -73.93    0.00
+C1      -78.52    0.00
+NC     -107.29    0.00
+PR-R1a  -67.02  149.92
+PR-R2a  -54.90  161.14
+
+== Re-equilibration (P3-eq): k's gain after all re-optimize vs unilateral G (sum over k, $/day) ==
+            G   G_eq
+mech                
+C0      605.4  605.4
+C1      624.1  624.1
+NC      719.3  719.3
+PR-R1a  598.9  602.1
+PR-R2a  654.6  653.5 
+  converged share 1.000, max eps 0.872
+
+== Without 2025-04-07: total G_viol ($/day) ==
+mech
+C0        493.7
+C1        512.8
+NC        609.6
+PR-R1a    444.0
+PR-R2a    380.5

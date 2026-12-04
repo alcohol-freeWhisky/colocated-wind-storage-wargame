@@ -1,0 +1,23 @@
+rows=3000 wall=0.8 min  converged=1.000  max eps=0.799  max rounds=3
+
+== Mean interaction per pair ($/day): decentralized Gamma (strategic) vs planner Gamma^SO ==
+     Gamma                          GammaSO                         
+mech    C0    C1   NC PR-R1a PR-R2a      C0    C1   NC PR-R1a PR-R2a
+i j                                                                 
+1 2    0.0 -1.04 -0.0  -5.12  -7.70    -0.0 -1.03 -0.0  -1.03  -1.03
+  3    0.0  0.21  0.0  -4.70  -7.16    -0.0 -0.98 -0.0  -0.98  -0.98
+  4   -0.0  0.85 -0.0  -3.35  -3.57    -0.0 -0.34 -0.0  -0.34  -0.34
+  5   -0.0 -0.04  0.0  -1.91  -1.84    -0.0 -0.26 -0.0  -0.26  -0.26
+2 3    0.0 -9.06 -0.0  -8.18 -35.17    -0.0 -5.08 -0.0  -5.08  -5.08
+  4   -0.0 -3.89 -0.0 -10.43 -19.13     0.0 -2.28 -0.0  -2.28  -2.28
+  5    0.0 -4.00 -0.0  -6.83  -9.17     0.0 -1.21 -0.0  -1.21  -1.21
+3 4   -0.0 -0.55  0.0 -10.63 -18.02    -0.0 -2.20 -0.0  -2.20  -2.20
+  5    0.0 -1.05  0.0  -5.65  -8.42    -0.0 -1.14 -0.0  -1.14  -1.14
+4 5   -0.0 -0.16 -0.0  -4.57  -4.70    -0.0 -0.46 -0.0  -0.46  -0.46
+
+== Summary over pairs (mean of pair means, $/day) [95% CI of the per-day sum over pairs] ==
+  NC      Gamma mean   -0.00  sum over pairs    -0.00 [   -0.00,   +0.00]  Gamma^SO sum    -0.00  pairs with Gamma<0: 0/10  others' payoff change   +0.00
+  C0      Gamma mean   -0.00  sum over pairs    -0.01 [   -0.03,   +0.00]  Gamma^SO sum    -0.00  pairs with Gamma<0: 0/10  others' payoff change   +0.00
+  C1      Gamma mean   -1.87  sum over pairs   -18.73 [  -30.56,   -8.72]  Gamma^SO sum   -14.98  pairs with Gamma<0: 8/10  others' payoff change  -15.17
+  PR-R1a  Gamma mean   -6.14  sum over pairs   -61.39 [ -104.53,  -32.51]  Gamma^SO sum   -14.98  pairs with Gamma<0: 10/10  others' payoff change  -16.82
+  PR-R2a  Gamma mean  -11.49  sum over pairs  -114.89 [ -157.43,  -83.06]  Gamma^SO sum   -14.98  pairs with Gamma<0: 10/10  others' payoff change  -31.86

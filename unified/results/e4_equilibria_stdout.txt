@@ -1,0 +1,70 @@
+tasks=1800  wall=1.8 min  days=60
+
+== Convergence and certificates ==
+            converged  eps_max  rounds_mean  rounds_max  secs_mean
+mech   rho                                                        
+C0     0.0        1.0    0.189        1.961           2      0.039
+       0.2        1.0    0.000        1.967           2      0.040
+C1     0.0        1.0    0.394        2.872           5      0.060
+       0.2        1.0    0.258        2.789           4      0.059
+NC     0.0        1.0    0.189        1.961           2      0.038
+       0.2        1.0    0.000        1.967           2      0.037
+PR-R1a 0.0        1.0    0.781        2.772           6      1.916
+       0.2        1.0    0.723        2.656           4      1.778
+PR-R2a 0.0        1.0    0.907        3.006           6      0.550
+       0.2        1.0    0.902        3.033           7      0.537
+
+== Distinct equilibria across the three starts (|J difference| > $1 or > 0.01 MW plan difference) ==
+  C0      rho=0.0: days with J spread > $1: 0/60; max spread $0.19
+  C0      rho=0.2: days with J spread > $1: 0/60; max spread $0.00
+  C1      rho=0.0: days with J spread > $1: 0/60; max spread $0.32
+  C1      rho=0.2: days with J spread > $1: 0/60; max spread $0.25
+  NC      rho=0.0: days with J spread > $1: 0/60; max spread $0.19
+  NC      rho=0.2: days with J spread > $1: 0/60; max spread $0.00
+  PR-R1a  rho=0.0: days with J spread > $1: 27/60; max spread $198.61
+  PR-R1a  rho=0.2: days with J spread > $1: 24/60; max spread $127.57
+  PR-R2a  rho=0.0: days with J spread > $1: 22/60; max spread $194.91
+  PR-R2a  rho=0.2: days with J spread > $1: 16/60; max spread $47.08
+
+== Welfare vs planners, selected equilibrium (planner start), $/day: mean [95% CI] / median ==
+ rho = 0.0
+  NC      J^L   69,966.0  J^NC - J^L       0.0 [     0.0,      0.0]  median      0.0  (0.00 %)
+  C0      J^L   61,252.2  J^B0 - J^L     698.5 [   505.6,    898.0]  median    430.9  (1.13 %)  | J^B1 - J^L      0.00
+  C1      J^L   61,817.5  J^B0 - J^L     133.2 [    84.2,    179.0]  median     46.8  (0.21 %)  | J^B1 - J^L   -565.32
+  PR-R1a  J^L   61,452.2  J^B0 - J^L     498.4 [   305.5,    645.4]  median    332.9  (0.80 %)
+  PR-R2a  J^L   61,594.4  J^B0 - J^L     356.3 [   206.9,    452.2]  median     30.1  (0.58 %)
+ rho = 0.2
+  NC      J^L   68,735.5  J^NC - J^L      -0.0 [    -0.0,      0.0]  median      0.0  (-0.00 %)
+  C0      J^L   57,530.4  J^B0 - J^L     764.3 [   558.0,  1,028.0]  median    316.4  (1.31 %)  | J^B1 - J^L     -0.00
+  C1      J^L   58,114.2  J^B0 - J^L     180.5 [    92.6,    308.8]  median     37.9  (0.31 %)  | J^B1 - J^L   -583.77
+  PR-R1a  J^L   57,805.5  J^B0 - J^L     489.2 [   327.3,    634.7]  median    325.2  (0.84 %)
+  PR-R2a  J^L   57,927.7  J^B0 - J^L     367.0 [   219.3,    498.1]  median     73.1  (0.63 %)
+
+== Mechanism diagnostics (selected equilibrium, per-day means) ==
+               curt     dis  req_rejected  fake_dis  binding_h  own_overlap_h  dis_while_curtail  dis_binding  deficit  plan_deficit
+rho mech                                                                                                                            
+0.0 C0      1427.88  115.83          2.87      0.00       5.80           0.00               9.06         7.78      0.0           0.0
+    C1      1408.70  118.72         26.62      0.00       8.30           0.03               4.01        36.86      0.0           0.0
+    NC      1013.06  158.49          0.00      0.00       0.00           0.00               0.00         0.00      0.0           0.0
+    PR-R1a  1413.36  127.65        416.05      0.00       8.12           5.00              31.99        53.28      0.0           0.0
+    PR-R2a  1422.02  102.07        444.23     81.03       8.00           0.00               0.25        28.53      0.0           0.0
+0.2 C0      1552.71   98.92          0.46      0.00       6.50           0.00               7.85         5.10      0.0           0.0
+    C1      1528.50  102.20         45.56      0.00       9.25           0.00               6.25        31.59      0.0           0.0
+    NC      1019.58  134.83          0.00      0.00       0.00           0.00               0.00         0.00      0.0           0.0
+    PR-R1a  1530.99  108.15        531.24      0.00       9.03           5.02              29.37        44.33      0.0           0.0
+    PR-R2a  1538.44   83.75        557.10     75.88       8.97           0.00               0.74        22.34      0.0           0.0
+
+== Operator payoffs, rho = 0.2 (selected equilibrium, $/day mean) ==
+            U1       U2       U3       U4      U5
+mech                                             
+C0      3092.0  23582.4  18581.1   8649.9  3625.1
+C1      3101.2  23995.3  18640.0   8745.8  3631.9
+NC      3585.6  28980.4  21382.2  10647.0  4140.3
+PR-R1a  2983.4  24552.6  17890.5   8939.7  3439.4
+PR-R2a  2990.0  24605.4  17933.0   8951.1  3448.2
+
+== Robustness: without 2025-04-07 (J^B0 - J^L mean, rho = 0.2) ==
+  C0          777.2
+  C1          183.6
+  PR-R1a      497.5
+  PR-R2a      373.3
