@@ -1,0 +1,13 @@
+experiment,scenario,uniform,capacity_weighted,concentrated
+scaled_coverage,F100,9.27114,7.67316,13.88913
+scaled_coverage,F400,1.71326,1.70911,6.39580
+scaled_coverage_no_Apr7,F100,7.0413,5.3386,12.1718
+scaled_coverage_no_Apr7,F400,0,0.1993,4.5458
+fixed_budget,n5,1.7201,1.5600,6.2155
+fixed_budget,n10,4.1127,3.8287,11.4796
+fixed_budget,n25,10.7108,10.3310,18.7471
+fixed_budget,n50,13.7757,13.2348,21.3827
+fixed_budget_no_Apr7,n5,0,0.099,4.588
+fixed_budget_no_Apr7,n10,1.738,2.000,9.574
+fixed_budget_no_Apr7,n25,8.396,8.010,16.627
+fixed_budget_no_Apr7,n50,11.886,11.224,19.758
