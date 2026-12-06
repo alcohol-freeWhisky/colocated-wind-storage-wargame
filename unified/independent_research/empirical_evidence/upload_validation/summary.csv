@@ -1,0 +1,43 @@
+metric,value,unit
+wallgrove_raw_rows,208815,rows
+wallgrove_retained,208795,rows
+wallgrove_expected,212832,rows
+wallgrove_missing_soc,6479,rows
+wallgrove_nonpositive_capacity,4121,rows
+wallgrove_conflicting_timestamps,5,timestamps
+wallgrove_enabled,201439,rows
+wallgrove_fcas_share,0.6719947168680676,fraction
+wallgrove_eta_charge_effective,0.91820881,coefficient
+wallgrove_inverse_eta_discharge_effective,1.02039411,coefficient
+wallgrove_idle_loss_effective,0.23567723,MW
+wallgrove_test_intervals,97996,rows
+wallgrove_full_test_days,325,days
+original_end_day_mae,3.563117281192908,MWh
+calibrated_end_day_mae,1.2451762451803374,MWh
+original_end_day_p95,6.827862032606034,MWh
+calibrated_end_day_p95,3.072366734322959,MWh
+up_screen_n,190348,rows
+down_screen_n,185499,rows
+up_5m_flags,210,rows
+down_5m_flags,10,rows
+up_15m_flags,444,rows
+down_15m_flags,1628,rows
+up_30m_flags,10847,rows
+down_30m_flags,14106,rows
+up_60m_flags,95965,rows
+down_60m_flags,36614,rows
+resid_mae_enabled,2.800129810402622,MW
+resid_mae_not_enabled,0.2495370221275306,MW
+paired_days,48,days
+paired_difference,2.273254627249596,MW
+paired_difference_p025,1.82052388,MW
+paired_difference_p975,2.76551374,MW
+proxy_30m_reference_flags,3617,rows
+proxy_30m_original_match,1600,rows
+proxy_30m_calibrated_match,2359,rows
+ercot_esr_resource_count,313,resource IDs
+ercot_qse_count,105,QSE IDs
+ercot_awarded_resource_count,191,resource IDs
+ercot_awarded_hours,3225,resource-hours
+ercot_up_award_hsl_p50,0.30978260869565216,fraction
+ercot_up_award_hsl_p90,0.8585858585858586,fraction
