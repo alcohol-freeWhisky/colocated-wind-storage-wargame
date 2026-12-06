@@ -1,0 +1,618 @@
+\documentclass[10pt]{article}
+% Review switches: set \reviewchangesfalse and \reviewnotesfalse for a clean copy.
+\usepackage{notes}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,longtable}
+\usepackage{xcolor,etoolbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\newif\ifreviewchanges \reviewchangestrue
+\newif\ifreviewnotes \reviewnotestrue
+\newcommand{\rev}[1]{{\ifreviewchanges\color{blue}\fi #1}}
+% The CTAN notes package uses a hard-coded book width; adapt it to this article.
+\patchcmd{\buildnotes}{\containerwd=355pt}{\containerwd=\linewidth}{}{}
+% The package's manual page eject can create a nearly empty page. Let TeX
+% break naturally at the vertical glue preceding each unbreakable note box.
+\patchcmd{\buildnotes}{\ifnum \pageleft < 0 \eject \fi}{}{}{}
+\AtBeginDocument{\setlength{\textwd}{0.94\linewidth}}
+% Keep the notes package and give its text frame a pale orange background.
+\definecolor{revisionnotebg}{HTML}{FFF0DD}
+\definecolor{revisionnoteborder}{HTML}{C98C47}
+\renewcommand{\buildtextframe}[1]{%
+  \hbox{\setlength{\fboxsep}{4pt}\setlength{\fboxrule}{0.4pt}%
+  \raisebox{\depth}{\fcolorbox{revisionnoteborder}{revisionnotebg}{\vbox{#1}}}}}
+\newcommand{\revnote}[1]{\ifreviewnotes\begin{informationnote}\small\normalfont\textbf{Revision note.} #1\end{informationnote}\fi}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\bc}{\mathbf c}
+\newcommand{\bcp}{\mathbf c_{+}}
+\newcommand{\bcm}{\mathbf c_{-}}
+\newcommand{\bv}{\mathbf v}
+\newcommand{\be}{\mathbf e}
+\newcommand{\bd}{\boldsymbol\delta}
+\newcommand{\bu}{\mathbf u}
+\newcommand{\bw}{\mathbf w}
+\newcommand{\br}{\mathbf r}
+\newcommand{\ba}{\mathbf a}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\bxi}{\boldsymbol\xi}
+\newcommand{\bdt}{\boldsymbol\delta^{\tau}}
+\newcommand{\bdo}{\boldsymbol\delta^{1}}
+\newcommand{\bnull}{\mathbf 0}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sigc}{\sigma_{c}}
+\newcommand{\tsigc}{\tilde\sigma_{c}}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\nrm}[1]{\|#1\|_{\Sigma^{-1}}}
+
+\title{Strategic Availability Misreporting and Statistical Surveillance:\\ The Generator--Monitor Game}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section{Scope and interface}
+We study one operator (index suppressed) facing a market monitor over evaluation windows of $T$ dispatch intervals.
+At each interval, a clearing or reliability rule maps reported availability and a public operating state into schedules and settlements.
+The rule may implement proportional curtailment, merit-order or security-constrained dispatch, priority curtailment, or capacity and reserve procurement.
+\rev{We condition on the operator's participation, the applicable reporting rule, any pre-existing obligations and the other operators' decisions. A report may itself affect a subsequent award. The focal operator may control one asset or an integrated portfolio; it need not compete with other firms for misreporting to be profitable. The monitor screens reports, then decides whether to audit.}
+Boldface symbols collect intervalwise quantities, $\mathbf 1$ is the all-ones vector, and vector inequalities and indicators are componentwise.
+
+\rev{The distinction between a false report and a physical failure is essential. Let $\hat q_t$ be the truthful, product-specific availability required by the rule at the reporting time, $\ell_t$ the report, and $R_t$ any binding service commitment. For a delivery interval, let $q_t^{\rm del}$ be the actual available capability. A reporting discrepancy is $\ell_t-\hat q_t$; a capability deficiency is $(R_t-q_t^{\rm del})_+$, where $(z)_+=\max\{z,0\}$. Actual nondelivery requires a service instruction or activation and a relevant performance standard. These quantities can differ even under truthful reporting. When the required report is a forecast, truthfulness means reporting according to the prescribed information and method, not predicting future realizations perfectly. An offer is not itself a false statement unless it conflicts with the applicable reporting or capability obligation. Unexpected outages, forecast errors, authorized redispatch and contractual exemptions may explain discrepancies; a screening alarm is not evidence of intent. The model below studies strategic reporting, not every form of physical noncompliance.}
+
+The problem is practically motivated.
+In April 2026, FERC approved a settlement in which Rockaway admitted, among other violations, that it had not informed NYISO of derates, had submitted inaccurate Generating Availability Data System data, and had oversold capacity and reserves.
+The settlement combined disgorgement, civil penalties, and compliance monitoring \cite{ferc2026rockaway}.
+\rev{Vista Energy Storage is a particularly direct storage analogue: the 2024 settlement concerned inaccurate initial SOC and bids not reasonably supported by expected capability; Vista stipulated to facts but neither admitted nor denied the alleged violations \cite{ferc2024vista}. The Arlington/McCoy companies admitted ancillary-service tariff violations involving shared-connection controller priority \cite{ferc2024arlington}. In Australia, ten infringement notices against EnergyAustralia distinguish alleged failures to follow dispatch instructions from alleged failures to maintain capability for offered services \cite{aer2026ea}. These allegations concern both energy and power capability, not necessarily intentional misreporting. EnergyAustralia acted as a controller under agreements with distinct asset owners; control and ownership need not coincide. FERC's 2026 staff report specifically discusses battery offers, SOC, charging restrictions and colocated generation \cite{ferc2026report}.}
+
+\revnote{Scope clarified as reporting. Physical shortfalls and control conflicts are empirical motivations and possible inputs to the economic model, not automatically instances of the Gaussian reporting game. A common scheduling entity can represent several assets.}
+
+\rev{\subsection{Economic and physical basis}}
+\rev{The sequence is simple: (i) the operator decides whether to enter the market; (ii) the operator reports under the applicable rule, which may determine an award or update an existing commitment; (iii) the market and physical operation determine payoffs, and the monitor screens the report before any audit. The theory conditions on participation and the reporting opportunity, so it does not predict participation rates. In particular, the operator may decline an unattractive voluntary commitment before it becomes binding.}
+
+\rev{For a wind--storage plant, energy conservation and the connection rating constrain availability. Let $g_t$ be wind output, $c_t^{\rm ch}$ and $d_t^{\rm dis}$ nonnegative charging and discharging power, $s_t^{\rm soc}$ stored energy, $\Delta_t$ interval length in hours, and $\eta_{\rm ch},\eta_{\rm dis}\in(0,1]$ efficiencies. In a simple loss-adjusted storage model (ignoring standby losses),}
+\begin{equation}
+\rev{\begin{aligned}
+ s_{t+1}^{\rm soc}&=s_t^{\rm soc}+\Delta_t(\eta_{\rm ch}c_t^{\rm ch}-d_t^{\rm dis}/\eta_{\rm dis}),\\
+ s^{\min}&\le s_t^{\rm soc}\le s^{\max},\quad 0\le g_t\le W_t,\quad
+ 0\le c_t^{\rm ch}\le P^{\rm ch},\quad 0\le d_t^{\rm dis}\le P^{\rm dis},\\
+ c_t^{\rm ch}d_t^{\rm dis}&=0,\qquad -K^{\rm imp}\le x_t=g_t+d_t^{\rm dis}-c_t^{\rm ch}\le K^{\rm exp}.
+\end{aligned}}
+\label{eq:physics}
+\end{equation}
+\rev{Here $W_t$ is available wind power; storage bounds also apply at the end of the last interval. The energy balance and ratings are hard physical constraints, not obligations the operator can choose to relax. The no-simultaneous-charge/discharge condition models a single equivalent battery; distinct battery units may operate differently. Charging rights, ramping, other commitments and the service definition may further restrict capability. For example, with zero battery baseline, fixed wind export $x_t$, constant full reserve activation of duration $h>0$, no other commitments and no ramp or additional charging restriction, the upward net-export capability is}
+\begin{equation}
+\rev{q_t^{\uparrow}=\max\!\left\{0,\min\!\left(P^{\rm dis},\frac{\eta_{\rm dis}(s_t^{\rm soc}-s^{\min})}{h},K^{\rm exp}-x_t\right)\right\}.}
+\label{eq:cap}
+\end{equation}
+\rev{The downward analogue at zero battery baseline is
+\begin{equation*}
+ q_t^{\downarrow}=\max\!\left\{0,\min\!\left(P^{\rm ch},\frac{s^{\max}-s_t^{\rm soc}}{\eta_{\rm ch}h},K^{\rm imp}+x_t\right)\right\},
+\end{equation*}
+subject to charging rights. At nonzero baseline $b_t=d_t^{\rm dis}-c_t^{\rm ch}$, the power conditions alone are $b_t+R_t^\uparrow\le P^{\rm dis}$ and $b_t-R_t^\downarrow\ge-P^{\rm ch}$. Upward response can include reducing charging and downward response can include reducing discharge. Energy and line feasibility must also hold along the required response trajectory. An increase in battery output that displaces wind is not necessarily an increase in net grid injection. Service-specific rules, rather than a universal duration or headroom requirement, define what must be delivered. For example, the March 2026 ERCOT rules specify 30 minutes for SCED-capable regulation and responsive reserve, one hour for contingency reserve and four hours for non-spinning reserve, with product-specific qualifications \cite{ercotrules,aemomass}.}
+
+\rev{\paragraph{Empirical basis.} Signed Vortex interconnection agreements document shared facilities and a common scheduling entity; they do not establish independent profit maximization or the aggregate export limit \cite{puctvortex,casecheckpoint}. Anchor and Vortex storage ratings are consistent with approximately $1.5$--$1.6$ hours of energy at maximum discharge power \cite{eia860,casecheckpoint}. Wallgrove's public operating records (208,795 retained five-minute timestamps, 2021--2023) show material reserve participation and imperfect SOC reconstruction. Estimated ancillary-service receipts accounted for 67\% of the reported energy-plus-reserve net revenue quantity, not realized profit. A fitted energy-balance proxy reduced held-out daily end-SOC mean absolute error from $3.56$ to $1.25$ MWh on 325 complete days; it is not independent ground truth for true reserve capability \cite{wallgrove,wallcheckpoint}. In the Australian case replay, an award-versus-computed-availability screen missed all four unambiguous positive-award alleged failures; a fifth event has an unresolved date ambiguity. None of those four matched prices lay in the top decile of its resource-month positive-award comparison sample; high prices alone are not a reliable indicator of misconduct. This is a selected case check, not an estimate of detector sensitivity or intent \cite{aer2026ea,casecheckpoint}.}
+
+\rev{\paragraph{Economic basis.} In controlled price-taking counterfactuals using 60 historical days per facility, the cost of honoring a fixed upward reserve commitment increased as the assumed shared connection tightened. At an illustrative limit of 60\% of wind nameplate, the mean Vortex-inspired cost was US\$5,652 per day for net-export deliverability versus US\$1,083 for battery-level capability alone. At an illustrative reserve price of US\$5/MW-hour, the same fixed all-day block reduced compliant profit by US\$2,729 per day relative to energy-only operation, while flexible hourly commitments increased it by US\$1,755. The two facility samples share one price series; these are perfect-foresight model results, not observed illicit gains or actual contract terms \cite{corecheckpoint,gamecheckpoint}. They motivate state-dependent incentives and conditioning on commitments, not a universal violation rate. If control and financial responsibility are split, the relevant payoff is that of the actor who can change the report; joint plant profit is not necessarily that actor's profit. In the stylized priority game, a controller preserving one MW of headroom forgoes margin $m_w$ and honors the reservation if its compensation $t_w$ plus its own share $\vartheta f$ of an avoided deficiency charge covers $m_w$. This condition follows directly from comparing the two payoffs, not from a measured private contract \cite{gamecheckpoint}.}
+
+\revnote{Added only the physical and economic interface needed to interpret availability and gains. The connection and reserve quantities in the numerical examples are explicit counterfactuals, not ERCOT requirements or allegations against the named plants. Full dispatch optimization stays outside the surveillance theorem. The second review adds downward and signed-power limits, ownership/control evidence and an explicit headroom compensation condition.}
+
+\subsection{Reporting gains}
+\rev{Let $s_t$ collect the public, pre-report market state and the fixed reports of the other operators. Let $A_t(\ell_t;s_t)$ be the operator's schedule and $\Pi_t(\ell_t;s_t)$ its conditional payoff, with reports in $[0,\bar\ell]$. Include ordinary energy and reserve settlements, automatic charges, operating costs and applicable contractual transfers, but exclude the additional audit-contingent sanction introduced in Section~\ref{sec:enforce}. Thus gains are net of automatic market consequences. Day-ahead financial positions and binding real-time responsibilities must be distinguished under the applicable rules. ERCOT changed from the pre-RTC+B failed-quantity framework to real-time energy and ancillary-service co-optimization on Dec.~5, 2025. In our March 7, 2026 pilot, 92.4\% of the 74,952 matched numeric day-ahead/real-time reserve-award pairs differ by more than 0.1 MW; these repeated snapshots are not independent and are not violations. CAISO aggregate storage energy awards also show ordinary day-ahead/real-time changes (opposite signs in 14.3\% of 2,123 matched limited-energy-storage fleet hours in 2023 Q1) \cite{marketcheckpoint}. Use the applicable settlement and the information available at the reporting time \cite{ercotrules,pilotcheckpoint}. For a dynamic plant, the interval payoff is a local approximation to a continuation-value or window payoff; SOC couples intervals, so exact additivity is not a physical law.}
+Write $\ell_t=\hat q_t+u_t-w_t$ with $u_t,w_t\ge0$ (overstatement, withholding) and $u_tw_t=0$.
+The reporting gain is $\widetilde\pi_t(\ell_t;s_t)=\Pi_t(\ell_t;s_t)-\Pi_t(\hat q_t;s_t)$.
+Let $\partial^+_{\ell_t}$ and $\partial^-_{\ell_t}$ denote right and left derivatives with respect to the report.
+Let $a^\pm_t=\partial^\pm_{\ell_t}\widetilde\pi_t(\hat q_t;s_t)$ denote the untruncated one-sided slopes.
+\rev{For feasible directions, the nonnegative parts of the local gain slopes are $c_{+,t}=\max\{0,a^+_t\}$ and $c_{-,t}=\max\{0,-a^-_t\}$. Truncation drops losses: these are exact local gain slopes on profitable directions, and a nonnegative surrogate otherwise. At a report boundary, a direction outside the report domain is unavailable. If reports are in MW, the coefficients have units of money per MW per interval (including interval duration).}
+
+\subsection{Proportional allocation benchmark}
+\rev{For a closed-form illustration, not a verified ERCOT allocation rule, consider equal-percentage curtailment of a shared export limit $K>0$.}
+Feasibility requires $0\le k_{j,t}\le\ell_{j,t}$ for every operator $j$ and $\sum_jk_{j,t}\le K$.
+The rule retains the same fraction of every reported claim when the limit binds.
+\rev{Let $S_t=\sum_{j\ne i}\ell_{j,t}$ be the others' reports, $P_t\in\mathbb R$ the export price, $C_t\ge0$ the marginal cost, and $M_t=\Delta_t(P_t-C_t)$ the interval margin. Negative prices occur in the historical data. Across five ERCOT trading hubs, simultaneous positive and negative day-ahead prices occurred in 11.6\% of the 8,136 matched hours of our 2026 sample; hub prices are only geographical proxies for resource-node prices \cite{marketcheckpoint}.}
+The schedule and realized export are
+\begin{equation}
+ \rho_t=\min\{1,K/(\ell_t+S_t)\},\qquad k_t=\rho_t\ell_t,\qquad x_t=\min\{\hat q_t,k_t\}.
+ \label{eq:alloc}
+\end{equation}
+\rev{Set $\rho_t=1$ if $\ell_t+S_t=0$. This benchmark holds true availability fixed, uses no redistribution of unused schedules, and ignores imbalances, reserve payments and other settlements.}
+The incremental operating payoff is $M_t[x_t(\ell_t)-x_t(\hat q_t)]$.
+
+\begin{lemma}[Directional gain under proportional allocation]\label{lem:gain}
+ Suppose $\hat q_t>0$, and let $M_t^\pm=\max\{\pm M_t,0\}$.
+ The local gains from overstatement and withholding are
+ \begin{equation*}
+ g_t^+=\begin{cases}M_t^+KS_t/(\hat q_t+S_t)^2,&\hat q_t+S_t>K,\\0,&\hat q_t+S_t\le K,\end{cases}\qquad g_t^-=\begin{cases}M_t^-KS_t/(\hat q_t+S_t)^2,&\hat q_t+S_t>K,\\M_t^-,&\hat q_t+S_t\le K.\end{cases}
+ \end{equation*}
+ \rev{For feasible local deviations, overstatement is profitable precisely when $\hat q_t+S_t>K$, $M_t>0$ and $S_t>0$. Withholding is locally profitable when $M_t<0$ and either $\hat q_t+S_t\le K$ or $S_t>0$.}
+\end{lemma}
+The proof is in Appendix~\ref{app:allocation}.
+For this benchmark, $c_{+,t}=g_t^+$ and $c_{-,t}=g_t^-$.
+
+\rev{The example isolates the value of an allocation claim. A positive price spread is not required for a capacity conflict: at a common positive margin a binding connection can make extra export valuable. But with fixed entitlements or a different dispatch rule the derivative can be zero or different. A battery's incentive to disregard a reserve obligation can exist even without a false report or another operator. Such behavior motivates the general payoff map, but enters the reporting game only if a report changes that payoff.}
+
+\rev{\paragraph{Reserve-report benchmark.} For an alternative closed-form example, suppose one product pays $a\ge0$ per awarded MW per interval, awards the reported capability $\ell\in[0,\bar\ell]$, and independently assesses the actual capability $q\in(0,\bar\ell)$. Suppose an automatic charge $f\ge0$ per unsupported MW is certain, and physical operation is held fixed. Then the net reserve payoff before additional audits is $a\ell-f(\ell-q)_+$. Relative to a truthful report, overstatement $u$ gains $(a-f)u$, while withholding $w$ loses $aw$. Thus $c_+=(a-f)_+$ and $c_-=0$. If the charge is at least the payment, overstatement cannot strictly improve this payoff. This is an illustrative reporting-to-award rule, not a tariff: real awards may differ from offers, charges may use portfolio quantities, and a false report can distort the capability used in clearing. If the obligation is already fixed and the report does not change payment or any other consequence, the reporting incentive in this example is zero even when there is an incentive to breach the physical obligation.}
+
+\begin{assumption}[Precommitted directional gain model]\label{ass:lin}
+ \rev{Condition on a public calibration state fixed before reporting. The announced vectors $\bcp,\bcm\in\mathbb R^T_+$ are fixed in this state. In a pure-direction game the modeled gain is $\pi^+(\bu)=\bcp^\top\bu$ or $\pi^-(\bw)=\bcm^\top\bw$. For an exact economic interpretation this linear model must hold on the chosen feasible deviations; otherwise it is a local or surrogate objective. The conditional reference-error law in Assumption~\ref{ass:ref} must hold for these weights.}
+\end{assumption}
+\rev{In the benchmark, the monitor may use pre-report forecasts of $\hat q_t$ and $S_t$ in Lemma~\ref{lem:gain}. These forecasts must not use the realized private reference residual. Precommitment alone does not guarantee independent errors or correct gain weights; forecasts can misclassify congestion and the true slopes. The theorem is exact for the announced gain model, not automatically for true nonlinear profit.}
+
+\revnote{The original allocation proof is unchanged except for explicit boundary conditions. Prices may be negative; duration fixes units. Ordinary settlements and participation enter before the audit game, so a recovered payment is not counted twice. The reserve-report benchmark directly connects a possible false report to a private payoff rather than treating a physical shortfall as a report.}
+
+\section{Observation model and directional reduction}
+\begin{assumption}[Private reference forecast]\label{ass:ref}
+ \rev{Conditional on the calibration state, truthful availability (known to the operator in this benchmark) and the operator's pre-report information, the monitor holds $q^{\mathrm{ref}}_t=\hat q_t+e_t$, where $\be=(e_1,\ldots,e_T)\sim\mathcal N(\bnull,\Sigma)$ and $\Sigma\succ0$ is known in that state. The realized error is not available to the operator before reporting and its conditional law does not change with the report. The monitor need not observe $\hat q_t$ before screening; the stated conditional error law is assumed valid for each admissible true quantity. An audit perfectly verifies the report-time quantity $\hat q_t$ in this benchmark, not necessarily the operator's intent or a future realization.}
+\end{assumption}
+\rev{This is an ideal observation model, not a calibrated empirical claim. The reference should use information not generated by the report itself. Historical power and prices alone do not establish availability; battery SOC and high-frequency response measurements may be needed. At Wallgrove the mean absolute power residual was 2.80 MW when a service was enabled, versus 0.25 MW otherwise; this is a descriptive difference, not measured activation or proof of breach \cite{wallcheckpoint}. Missing or conflicting observations should be marked indeterminate, not set to zero or classified as misconduct. AEMO verification specifications and sampling studies show that measurement resolution and event alignment matter \cite{aemomass,aemosampling}. In particular, five-minute dispatch records cannot establish second-level delivery; MASS v7 specifies 50-ms measurement intervals for ordinary fast-FCAS facilities and up to four seconds for regulation, subject to exceptions. The Gaussian law, conditional zero bias, known covariance, error unpredictability and audit accuracy remain assumptions requiring independent validation.}
+
+The residual $\br=\boldsymbol\ell-\mathbf q^{\mathrm{ref}}=\bu-\bw-\be$ uses the report, so it is not censored by the $\min$ in \eqref{eq:alloc}.
+Fix an overall level $\bar\alpha$, tolerances $\tau_\pm\ge0$, and tail levels $\alpha_\pm>0$ with $\alpha_++\alpha_-\le\bar\alpha$.
+\rev{The tolerance is an assumed permitted reporting deviation; it is not a measurement error, nor a claim about actual legal exemptions. We first study pure-direction deviations ($\bw=\bnull$ or $\bu=\bnull$ throughout the window).}
+With $\bar{\boldsymbol\ell}=\bar\ell\mathbf 1$, the two tails are
+\begin{equation*}
+\begin{aligned}
+ \zeta=+ &: (\bd,\bc,\tau,\alpha,\bv,\bar{\bd})=(\bu,\bcp,\tau_+,\alpha_+,\br,\bar{\boldsymbol\ell}-\hat{\mathbf q}),\\
+ \zeta=- &: (\bd,\bc,\tau,\alpha,\bv,\bar{\bd})=(\bw,\bcm,\tau_-,\alpha_-,-\br,\hat{\mathbf q}).
+\end{aligned}
+\end{equation*}
+In either tail, $\bv\mid\bd\sim\mathcal N(\bd,\Sigma)$.
+For any $\bb\in\mathbb R^T$, $\E_{\bb}$ denotes expectation under $\bv\sim\mathcal N(\bb,\Sigma)$.
+\rev{Tails with $\bc=\bnull$ are omitted only for this gain-based objective, not for general compliance surveillance. The report box below does not impose intertemporal physical feasibility on the deviation.}
+Let $\mathcal D=\{\bd:\bnull\le\bd\le\bar{\bd}\}$, $D_0=\mathcal D\cap[0,\tau]^T$, and $D_1=\{\bd\in\mathcal D:\max_t\delta_t>\tau\}$.
+A test $\phi:\mathbb R^T\to[0,1]$ has level $\alpha$ if $\sup_{\bd\in D_0}\E_{\bd}\phi(\bv)\le\alpha$.
+For $\bar q\in(\alpha,1)$, its \emph{blind set} and \emph{evasion value} are
+\begin{equation}
+ B_\phi(\bar q)=\{\bd\in D_1:\E_{\bd}\phi(\bv)\le\bar q\},\qquad \Ev(\phi;\bar q)=\sup_{\bd\in B_\phi(\bar q)}\bc^\top\bd.
+ \label{eq:G}
+\end{equation}
+Let $\Phi$ be the standard normal cdf, $z_p=\Phi^{-1}(p)$, $\nrm{\mathbf d}=(\mathbf d^\top\Sigma^{-1}\mathbf d)^{1/2}$, $\sigc=(\bc^\top\Sigma\bc)^{1/2}$, and $\mu^\star=z_{1-\alpha}+z_{\bar q}>0$.
+\rev{The gain-maximizing compliant profile under the regularity condition below is} $\bdt=\tau\,\ind\{\bc>\bnull\}$, that is, $\delta^\tau_t=\tau\,\ind\{c_t>0\}$.
+The payoff-aligned test is
+\begin{equation}
+ \phi_c(\bv)=\ind\big\{(\bc^\top\bv-\tau\|\bc\|_1)/\sigc>z_{1-\alpha}\big\}.
+ \label{eq:phic}
+\end{equation}
+The monitor runs \eqref{eq:phic} in both tails and flags if either rejects.
+By Bonferroni's inequality, the false-alarm rate is at most $\bar\alpha$.
+This bound also holds for mixed-sign compliant profiles with $\bu\le\tau_+\mathbf 1$ and $\bw\le\tau_-\mathbf 1$, because then $\bcp^\top(\bu-\bw)\le\tau_+\|\bcp\|_1$ and $\bcm^\top(\bw-\bu)\le\tau_-\|\bcm\|_1$.
+\rev{The exact power and minimax results below are per tail, not for the joint mixed-sign alarm (Section~\ref{sec:mixed}). The bound is per window; over $n$ compliant windows the probability of at least one alarm is at most $\min(1,n\bar\alpha)$ by the union bound, without assuming independence.}
+
+\begin{assumption}[Regularity]\label{ass:reg}
+ In each tail, $\Sigma\bc\ge\bnull$.
+ For the given $\bar q$, $\bdo:=\bdt+(\mu^\star/\sigc)\Sigma\bc\in\mathcal D$.
+\end{assumption}
+\rev{These conditions ensure the extremal deviation and its compliant starting point are feasible. They are geometric restrictions, not empirical properties of all plants or all covariance matrices.}
+
+\rev{\paragraph{Calibration check.} Suppose the actual score error $\bc^\top(\bv-\bd)$ has Gaussian mean $b_c$ and standard deviation $s_c>0$, not the assumed $0,\sigc$. The false-alarm probability at a feasible gain-maximizing compliant profile is then
+\begin{equation*}
+ 1-\Phi\!\left(\frac{\sigc z_{1-\alpha}-b_c}{s_c}\right).
+\end{equation*}
+A positive bias can inflate false alarms even if the fitted covariance is correct. Estimate score error on held-out, independently verified reference windows with the weights fixed in advance. If the Gaussian law is not supported, calibrate the threshold to the applicable conditional null distribution (including uncertainty in that calibration); the exact Gaussian frontier then no longer follows. Calibration must not use a report-dependent reference or later information unavailable when the reporting incentive was determined.}
+
+\revnote{The observation model is conditional, which is what the proof needs. The Gaussian reference, perfect audit and report box remain explicit idealizations. The joint false-alarm bound survives mixed signs, but the directional power formula does not. The calibration check shows how a biased or misscaled score can change the actual false-alarm probability.}
+
+\section{The underlying theory: blind-set geometry}
+All screening results follow from one lemma.
+
+\begin{lemma}[Blind-set geometry]\label{lem:master}
+ Fix a tail and $\bar q\in(\alpha,1)$. \rev{Part (b) also holds for any nonzero signed vector $\bc$.}
+ \begin{enumerate}[label=(\alph*)]
+  \item \emph{Common blind ellipsoid.} Let $\bb_0,\bb_1\in\mathbb R^T$, and let $\phi$ satisfy $\E_{\bb_0}\phi\le\alpha$.
+        Then $\E_{\bb_1}\phi\le\Phi(\nrm{\bb_1-\bb_0}-z_{1-\alpha})$, which is at most $\bar q$ whenever $\nrm{\bb_1-\bb_0}\le\mu^\star$.
+        In particular, every level-$\alpha$ test is blind on $\{\bd\in D_1:\nrm{\bd-\bd_0}\le\mu^\star\}$ for each $\bd_0\in D_0$.
+  \item \emph{Support function.} For $\varrho\ge0$, $\max\{\bc^\top\mathbf d:\nrm{\mathbf d}\le\varrho\}=\varrho\,\sigc$, uniquely attained at $\mathbf d=\varrho\Sigma\bc/\sigc$.
+ \end{enumerate}
+\end{lemma}
+\begin{proof}
+ (a) The level-$\alpha$ Neyman--Pearson test of $\mathcal N(\bb_0,\Sigma)$ against $\mathcal N(\bb_1,\Sigma)$ has power $\Phi(\nrm{\bb_1-\bb_0}-z_{1-\alpha})$, and no test with $\E_{\bb_0}\phi\le\alpha$ has greater power \cite{lehmann2005testing}.
+ (b) By Cauchy--Schwarz, $\bc^\top\mathbf d=(\Sigma^{1/2}\bc)^\top(\Sigma^{-1/2}\mathbf d)\le\sigc\nrm{\mathbf d}$, \rev{with equality for a nonnegative multiple of $\Sigma\bc$}. 
+\end{proof}
+
+Thus $\sigc=\|\bc\|_{\Sigma}$, the dual norm of $\nrm{\cdot}$, is the gain extractable per unit of statistical distinguishability.
+Let $D_{\mathrm{KL}}$ denote Kullback--Leibler divergence.
+Since $D_{\mathrm{KL}}(\mathcal N(\bd_0,\Sigma)\,\|\,\mathcal N(\bd,\Sigma))=\tfrac12\nrm{\bd-\bd_0}^2$, the gain $\bc^\top(\bd-\bd_0)$ is at most $\sigc\sqrt{2D_{\mathrm{KL}}}$.
+\rev{In the unrestricted Gaussian mean model, $\sigc$ is the standard deviation of the minimum-variance unbiased estimator $\bc^\top\bv$ of the modeled gain. In words, larger gain-weighted uncertainty makes profitable reporting deviations harder to distinguish at a fixed false-alarm level.}
+
+\begin{theorem}[Evasion frontier]\label{thm:minimax}
+ Fix a tail, let Assumptions~\ref{ass:lin}--\ref{ass:reg} hold, and let $\bar q\in(\alpha,1)$.
+ \begin{enumerate}[label=(\alph*)]
+  \item Every level-$\alpha$ test satisfies $\Ev(\phi;\bar q)\ge\tau\|\bc\|_1+\sigc\mu^\star$.
+  \item $\phi_c$ has level $\alpha$ and power $\beta_c(\bd)=\Phi\big((\bc^\top\bd-\tau\|\bc\|_1)/\sigc-z_{1-\alpha}\big)$, which depends on $\bd$ only through $\bc^\top\bd$.
+        Moreover, $\Ev(\phi_c;\bar q)=\tau\|\bc\|_1+\sigc\mu^\star$.
+ \end{enumerate}
+\end{theorem}
+\begin{proof}
+ (a) Since $\Sigma\bc\ge\bnull$, we have $\bdo\ge\bdt$.
+ Since $\bc^\top(\bdo-\bdt)=\sigc\mu^\star>0$, some $t$ with $c_t>0$ has $\delta^1_t>\delta^\tau_t=\tau$, so $\bdo\in D_1$.
+ Lemma~\ref{lem:master}(a) with $\bb_0=\bdt\in D_0$ and $\bb_1=\bdo$ gives $\bdo\in B_\phi(\bar q)$.
+ Lemma~\ref{lem:master}(b) gives $\bc^\top\bdo=\tau\|\bc\|_1+\sigc\mu^\star$.
+ (b) The power formula follows from $\bc^\top\bv\sim\mathcal N(\bc^\top\bd,\sigc^2)$.
+ On $D_0$, $\bc\ge\bnull$ and $\bd\le\tau\mathbf 1$ give $\bc^\top\bd\le\tau\|\bc\|_1$, so $\phi_c$ has level $\alpha$.
+ Hence $B_{\phi_c}(\bar q)=\{\bd\in D_1:\bc^\top\bd\le\tau\|\bc\|_1+\sigc\mu^\star\}$, and the bound in (a) is attained at $\bdo$.
+\end{proof}
+Geometrically, every level-$\alpha$ test is blind on \rev{the feasible violating part of} the ellipsoid of Mahalanobis radius $\mu^\star$ around $\bdt$.
+The blind set of $\phi_c$ is \rev{the feasible violating part of} the half-space tangent to this ellipsoid at its $\bc$-extreme point $\bdo$.
+The Neyman--Pearson statistic for $\bdt$ against $\bdo$ is $(\bdo-\bdt)^\top\Sigma^{-1}\bv\propto\bc^\top\bv$.
+\rev{Thus $\phi_c$ solves the constrained minimax problem $\inf_{\phi:\,\mathrm{level}\ \alpha}\Ev(\phi;\bar q)$: $\bdo$ is blind for every admissible test, and no blind deviation has higher gain under $\phi_c$.}
+The excess least-favorable deviation is proportional to $\Sigma\bc$, or to $\sigma_t^2c_t$ for $\Sigma=\mathrm{diag}(\sigma_t^2)$.
+\rev{In the diagonal case it concentrates on intervals with high modeled gains and high reference variance. With correlated errors the full covariance determines the direction.}
+With $\bc=\mathbf 1$ and $\tau=0$, this is the material-balance test of strategic data verification \cite{avenhausjaech1981,avenhausbattenberg1991}.
+
+\rev{If physical or contractual constraints shrink the feasible deviation set, Lemma~\ref{lem:master}(a) still gives a lower bound from each feasible null--alternative pair, and the aligned test still bounds the gain of its blind deviations by the same half-space. Exact equality requires a feasible point attaining the bound. This matters for storage, whose state of charge links intervals.}
+
+\rev{\paragraph{Uncertain economic weights.} Let $G_{\rm true}(\bd)$ be the true net gain over truthful reporting in the same feasible tail. If $|G_{\rm true}(\bd)-\bc^\top\bd|\le\varepsilon$ uniformly over $D_1$, then the evasion value of any test differs from its modeled value by at most $\varepsilon$ (take suprema over the same blind set). The optimal true evasion value lies within $\varepsilon$ of the modeled optimum, and the aligned test is at most $2\varepsilon$ above the optimal true value. This follows by taking the infimum over admissible tests; under Assumption~\ref{ass:reg} every blind set is nonempty. The bound separates error in economic calibration from statistical noise; the empirical work has not established a numerical $\varepsilon$.}
+
+\begin{theorem}[Cone-constrained frontier]\label{thm:cone}
+ Fix a tail, let Assumptions~\ref{ass:lin}--\ref{ass:ref} hold, let $\tau=0$, and drop the condition $\Sigma\bc\ge\bnull$.
+ Let $\tsigc=\max\{\bc^\top\mathbf d:\mathbf d\ge\bnull,\ \nrm{\mathbf d}\le1\}$ with maximizer $\tilde{\mathbf d}$, and assume $\mu^\star\tilde{\mathbf d}\in\mathcal D$.
+ Then the minimal evasion value over level-$\alpha$ tests is $\mu^\star\tsigc$.
+ It is attained by $\tilde\phi(\bv)=\ind\{\tilde{\mathbf d}^\top\Sigma^{-1}\bv>z_{1-\alpha}\}$.
+ Moreover, $\tsigc\le\sigc$, with equality if and only if $\Sigma\bc\ge\bnull$, in which case $\tilde\phi=\phi_c$.
+\end{theorem}
+\begin{proof}
+ Taking $\mathbf d$ proportional to a unit vector $\boldsymbol\iota_t$ with $c_t>0$ shows $\tsigc>0$, so the norm constraint binds and $\nrm{\tilde{\mathbf d}}=1$.
+ For the lower bound, apply Lemma~\ref{lem:master}(a) with $\bb_0=\bnull$ and $\bb_1=\mu^\star\tilde{\mathbf d}\in D_1$.
+ For the upper bound, $\tilde{\mathbf d}^\top\Sigma^{-1}\bv\sim\mathcal N(\tilde{\mathbf d}^\top\Sigma^{-1}\bd,1)$.
+ Hence $\tilde\phi$ has level $\alpha$ on $D_0=\{\bnull\}$, and $\bd\in B_{\tilde\phi}(\bar q)$ if and only if $\tilde{\mathbf d}^\top\Sigma^{-1}\bd\le\mu^\star$.
+ Slater's condition holds, so the KKT conditions give $\bc=\lambda_{\mathrm{KKT}}\Sigma^{-1}\tilde{\mathbf d}-\boldsymbol\nu$ with $\boldsymbol\nu\ge\bnull$ and $\boldsymbol\nu^\top\tilde{\mathbf d}=0$.
+ Taking the inner product with $\tilde{\mathbf d}$ gives $\lambda_{\mathrm{KKT}}=\tsigc$.
+ Hence, for $\bd\ge\bnull$ in $B_{\tilde\phi}(\bar q)$, $\bc^\top\bd=\tsigc\tilde{\mathbf d}^\top\Sigma^{-1}\bd-\boldsymbol\nu^\top\bd\le\mu^\star\tsigc$.
+ The final claim follows from the uniqueness in Lemma~\ref{lem:master}(b).
+\end{proof}
+
+\begin{corollary}[Tolerance as a safe harbor]\label{cor:tol}
+ Let Assumptions~\ref{ass:lin}--\ref{ass:reg} hold, and let $\alpha_h=1-\Phi(z_{1-\alpha}+\tau\|\bc\|_1/\sigc)\le\alpha$.
+ Test \eqref{eq:phic} is the same function of $\bv$ as the zero-tolerance aligned test $\ind\{\bc^\top\bv/\sigc>z_{1-\alpha_h}\}$.
+ It flags an honest operator ($\bd=\bnull$) with probability $\alpha_h$.
+ Its evasion value over the original violation set $D_1$ is $\tau\|\bc\|_1+\sigc\mu^\star$.
+ If, in addition, $(z_{1-\alpha_h}+z_{\bar q})\Sigma\bc/\sigc\in\mathcal D$, this value is also the minimax evasion value of the zero-tolerance problem at level $\alpha_h$.
+ \rev{Thus both screens give exactly the same alarm probability for an honest report. The permitted tolerance also changes which deviations are compliant and allows modeled gain up to $\tau\|\bc\|_1$ within the null. The equivalence concerns screening, not legal liability or the full enforcement outcome.}
+\end{corollary}
+\begin{proof}
+ The identity $z_{1-\alpha_h}=z_{1-\alpha}+\tau\|\bc\|_1/\sigc$ shows that both tests reject if and only if $\bc^\top\bv>\sigc z_{1-\alpha_h}$.
+ Under $\bd=\bnull$, $\bc^\top\bv/\sigc\sim\mathcal N(0,1)$, which gives the rate $\alpha_h$.
+ Because the tests coincide, their blind sets in $D_1$ coincide, and Theorem~\ref{thm:minimax}(b) gives the evasion value.
+ In the zero-tolerance problem, $D_0=\{\bnull\}$, and the added condition is Assumption~\ref{ass:reg} at $\tau=0$ and level $\alpha_h\le\alpha<\bar q$.
+ Theorem~\ref{thm:minimax} then gives the minimax value $\sigc(z_{1-\alpha_h}+z_{\bar q})=\tau\|\bc\|_1+\sigc\mu^\star$.
+\end{proof}
+
+\begin{proposition}[Cost of the omnibus $\chi^2$ screen]\label{prop:chi2}
+ Fix a tail, let $\tau=0$, let Assumptions~\ref{ass:lin}--\ref{ass:ref} hold with $\Sigma\bc\ge\bnull$, and let $\phi_\chi(\bv)=\ind\{\bv^\top\Sigma^{-1}\bv>\chi^2_{T,1-\alpha}\}$.
+ Let $\bar\lambda_T$ solve $\Pr[\chi^2_T(\bar\lambda_T)>\chi^2_{T,1-\alpha}]=\bar q$, and assume $\sqrt{\bar\lambda_T}\Sigma\bc/\sigc\in\mathcal D$.
+ Then $\sqrt{\bar\lambda_T}\ge\mu^\star$, and Assumption~\ref{ass:reg} holds.
+ Moreover, $B_{\phi_\chi}(\bar q)=\{\bd\in D_1:\nrm{\bd}\le\sqrt{\bar\lambda_T}\}$ and $\Ev(\phi_\chi;\bar q)=\sigc\sqrt{\bar\lambda_T}$.
+ Finally, \rev{for fixed $\alpha,\bar q$ along a sequence with the stated feasibility condition,}
+ \begin{equation*}
+  \frac{\Ev(\phi_\chi;\bar q)}{\Ev(\phi_c;\bar q)}=\frac{\sqrt{\bar\lambda_T}}{\mu^\star}=(2T)^{1/4}(\mu^\star)^{-1/2}(1+o(1)).
+ \end{equation*}
+\end{proposition}
+\begin{proof}
+ Under $\bd$, $\bv^\top\Sigma^{-1}\bv\sim\chi^2_T(\nrm{\bd}^2)$, whose rejection probability is continuous and strictly increasing in the noncentrality.
+ Hence $B_{\phi_\chi}(\bar q)$ is the stated ellipsoid, and Lemma~\ref{lem:master}(b) with the assumed feasibility gives $\Ev(\phi_\chi;\bar q)$.
+ At any mean $\bb_1$ with $\nrm{\bb_1}=\sqrt{\bar\lambda_T}$, $\phi_\chi$ has power $\bar q$.
+ Lemma~\ref{lem:master}(a) with $\bb_0=\bnull$ then gives $\bar q\le\Phi(\sqrt{\bar\lambda_T}-z_{1-\alpha})$, that is, $\sqrt{\bar\lambda_T}\ge\mu^\star$.
+ Because $\Sigma\bc\ge\bnull$ and $\mathcal D$ is a box containing $\bnull$, $(\mu^\star/\sigc)\Sigma\bc\le\sqrt{\bar\lambda_T}\Sigma\bc/\sigc$ lies in $\mathcal D$.
+ Hence Assumption~\ref{ass:reg} holds, and Theorem~\ref{thm:minimax} gives $\Ev(\phi_c;\bar q)=\sigc\mu^\star$.
+ The asymptotic relation $\bar\lambda_T/\sqrt{2T}\to\mu^\star$ is proved in Appendix~\ref{app:omnibus}.
+\end{proof}
+\rev{Before intersection with the feasible report box, the omnibus acceptance-in-power region is a concentric ellipsoid with Mahalanobis radius of order $T^{1/4}$.}
+It remains useful as a secondary check against a misspecified $\bc$. \rev{A combined screen must allocate its false-alarm budget across tests. The ratio above need not apply when physical report caps bind.}
+
+\revnote{The main frontier, cone result and omnibus comparison are preserved. Wording now separates the exact mathematical result from physical feasibility and the accuracy of the gain calibration. The tolerance result is a statistical equivalence, not a claim that legal tolerances have no other effects. The bounded gain-error argument quantifies the cost of uncertain economic calibration without assuming it is small in practice.}
+
+\section{The scalar enforcement game}\label{sec:enforce}
+Fix a tail and suppress its label.
+By Theorem~\ref{thm:minimax}(b), $\phi_c$ depends on the data only through $y=(\bc^\top\bv-\tau\|\bc\|_1)/\sigc\sim\mathcal N(\mu,1)$.
+Here $\mu=(\bc^\top\bd-\tau\|\bc\|_1)/\sigc$ is the normalized excess gain, and $G=\sigc\mu$ is the excess gain over \rev{the gain-maximizing compliant profile}.
+\rev{We now restrict attention to profitable violations relative to that profile ($\mu>0$), assuming the modeled gain is the operator's net private gain. Some legally impermissible reports have $\mu\le0$ and are not covered by this incentive comparison. In the box benchmark, under Assumption~\ref{ass:reg}, the feasible positive gains form an interval up to a finite maximum; further physical constraints may shrink that set. An unbounded range below is a mathematical stress test. We use only the selected tail's alarm, not the joint two-tail alarm.}
+All remaining results \rev{in this section and Appendix~\ref{app:sequential}} therefore concern a one-dimensional Gaussian-shift inspection game in which money is measured in units of $\sigc$.
+The alarm probability is $\beta(\mu)=\Phi(\mu-z_{1-\alpha})$, whatever the violation's shape.
+
+\subsection{Penalty design in a single window}
+After an alarm, the monitor audits with probability $p_A$.
+Without an alarm, it audits with probability $p_N$, where $0\le p_N\le p_A\le1$ and $p_A>0$.
+\rev{Under perfect audit verification and risk-neutral payoffs, a proven violation is sanctioned by recovery of remaining excess gain $G$ plus an additional fine $f_0+\theta G$, with $f_0,\theta\ge0$. Recovery is modeled only for gain not already removed through ordinary settlement. This sanction is a stylized design, not an actual ERCOT or AEMO tariff.}
+In this subsection, compliant audits are costless. \rev{We assume the financial sanction can be enforced and the operator can pay it. The Rockaway settlement credits sanctions and payments already made under the NYISO tariff \cite{ferc2026rockaway}; counting the same recovery twice would overstate deterrence.}
+The operator chooses $\mu\in(0,\mu_{\max}]$, with $\mu_{\max}\le\infty$.
+Relative to \rev{the gain-maximizing compliant profile}, it earns
+\begin{equation}
+ U(\mu)=\sigc\mu-\Lambda(\mu)\big[(1+\theta)\sigc\mu+f_0\big],\qquad \Lambda(\mu)=p_N+(p_A-p_N)\beta(\mu).
+ \label{eq:U}
+\end{equation}
+The function $\Lambda$ is continuous and nondecreasing, with $\Lambda_0:=\Lambda(0)=p_N+(p_A-p_N)\alpha>0$.
+The sanction \emph{deters} if $U\le0$ on $(0,\mu_{\max}]$. \rev{Weak deterrence allows indifference; actual compliance at equality requires a compliant tie-break.}
+
+\begin{proposition}[Penalty design]\label{prop:penalty}
+ \begin{enumerate}[label=(\roman*)]
+  \item If $\mu_{\max}=\infty$ and $(1+\theta)p_A<1$, no fixed fine deters.
+  \item With $f_0=0$, the sanction deters if and only if $\theta\ge\underline\theta:=1/\Lambda_0-1$.
+  \item If $(1+\theta)p_A\ge1$ or $\mu_{\max}<\infty$, the sanction deters if and only if $f_0\ge\sigc\kappa$.
+        Here
+        \[\kappa=\sup_{0<\mu\le\mu_{\max}}\max\{0,h(\mu)\}<\infty,\qquad h(\mu)=\mu(1/\Lambda(\mu)-1-\theta).\]
+        The constant $\kappa$ depends only on $(\alpha,p_A,p_N,\theta,\mu_{\max})$, and $\kappa=0$ if and only if $\theta\ge\underline\theta$.
+ \end{enumerate}
+\end{proposition}
+\begin{proof}
+ (i) Since $\Lambda\le p_A$, $U(\mu)\ge\sigc\mu[1-(1+\theta)p_A]-f_0\to\infty$.
+ (ii) With $f_0=0$, $U(\mu)=\sigc\mu[1-(1+\theta)\Lambda(\mu)]$.
+ If $(1+\theta)\Lambda_0\ge1$, monotonicity gives $U\le0$.
+ Otherwise, continuity gives $U(\mu)>0$ for small $\mu$.
+ (iii) Dividing by $\Lambda(\mu)>0$ shows that $U(\mu)\le0$ if and only if $f_0\ge\sigc h(\mu)$.
+ The function $h$ is continuous with $h(0^+)=0$.
+ If $(1+\theta)p_A>1$, then $h\to-\infty$.
+ If $(1+\theta)p_A=1$, then $h(\mu)=(p_A-p_N)\mu[1-\beta(\mu)]/(p_A\Lambda(\mu))\to0$.
+ If $\mu_{\max}<\infty$, the supremum is over a bounded interval.
+ Finally, $h\le0$ on $(0,\mu_{\max}]$ if and only if $(1+\theta)\Lambda_0\ge1$, by continuity and monotonicity of $\Lambda$.
+\end{proof}
+
+\begin{remark}[Scaling and the binding violation]
+ By homogeneity, \rev{the minimum fixed fine is} $f_0=\sigc\kappa$ \rev{when finite,} with $\kappa$ dimensionless.
+ Holding $\mu_{\max}$ fixed in normalized units, halving the reference-error standard deviation halves the fine \rev{(scaling the entire covariance by $1/4$ at fixed $\bc$)}.
+ For $p_A=1$, $p_N=0$, and $\alpha=0.05$, we get $\underline\theta=19$.
+ With $\theta=0$, $\kappa\approx3.5$ is attained near $\mu\approx0.5$, where $\beta\approx0.13$ \rev{if the feasible range includes this maximizer}.
+ The binding threat \rev{in this example} is therefore a \emph{stealthy} violation.
+ \rev{Relative to a fixed-detection enforcement benchmark \cite{becker1968crime,polinsky2000economic}, the reporting decision changes the alarm and audit probabilities.}
+ Suppose compliant audits cost the operator $F_{fa}$ and $\bdt$ is the prescribed compliant action.
+ Then the condition becomes $f_0\ge\sup_{0<\mu\le\mu_{\max}}\{\sigc h(\mu)+F_{fa}\Lambda_0/\Lambda(\mu)\}$, which raises the \rev{minimum nonnegative} fine by at most $F_{fa}$.
+ If the operator may instead choose any $\bd\in D_0$, it can prefer an interior compliant gain, and this benchmark need not apply.
+\end{remark}
+
+\rev{\paragraph{Interpretation.} A charge that removes unsupported reserve revenue can discourage freely reducible offers, but need not offset the opportunity cost of honoring an already binding commitment. For example, in a simplified freely chosen award model with awarded quantity $r$, deliverable quantity $v\le r$, unit payment $a$ and verified deficiency charge $f$, the reserve payoff is $ar-f(r-v)$; replacing $r$ by $v$ at fixed physical operation increases payoff by $(f-a)(r-v)$. This makes unsupported awards strictly dominated when $f>a$, but does not apply to a fixed obligation \cite{gamecheckpoint}. An operator may instead withdraw; neither this result nor Proposition~\ref{prop:penalty} establishes adequate total reserve procurement. Also, an audit is not a guarantee of proof in practice. If proof succeeds independently with a known constant probability $d\in(0,1]$ conditional on audit, the sanction probability becomes $d\Lambda(\mu)$; if success varies with the deviation or measurement quality, the stated formulas need not hold.}
+
+\revnote{The penalty theorem is preserved. Net gain, market settlements, imperfect verification and voluntary participation are now distinguished. A sanction changes the incentives of the actor bearing it; it does not automatically change another actor's controller decision.}
+
+\subsection{Stealth substitution under an audit budget}
+Let $n$ be the number of remaining windows and $m$ the number of remaining audits.
+After an alarm, the monitor audits with probability $p\in[0,1]$, and $p_N=0$.
+The operator plays $\bdt$, whose alarm probability is $\alpha$, or a material violation $\mu\in[\underline\mu,\mu_{\max}]$ with $0<\underline\mu\le\mu_{\max}<\infty$.
+A compliant audit costs the operator $F_{fa}$ and uses one audit.
+A proven violation is sanctioned and ends the game.
+\rev{The terminal event represents a stylized removal of future opportunities, not a universal regulatory remedy.}
+With $W_k=V(n-1,m)$, the payoff from violation is
+\begin{equation}
+ V^V(p,\mu)=\sigc\mu+W_k-p\beta(\mu)\big[(1+\theta)\sigc\mu+f_0+W_k\big].
+ \label{eq:stageV}
+\end{equation}
+
+\begin{proposition}[Stealth substitution]\label{prop:stealth}
+ Fix a stage with $m\ge1$ and $f_0+W_k\ge0$. Define the best-response set
+ \[\mathcal M=\arg\max_{\mu\in[\underline\mu,\mu_{\max}]}V^V(p,\mu).\]
+ Every selection from $\mathcal M$ is nonincreasing in $p$.
+ For $p>0$, every selection is also nonincreasing in $f_0$, $\theta$, and $W_k$.
+ Hence the selected alarm probability $\beta(\mu^*)$ is nonincreasing in audit intensity and, for $p>0$, in the sanction parameters.
+\end{proposition}
+\begin{proof}
+ Let $\varphi$ be the standard normal density, so $\beta'(\mu)=\varphi(\mu-z_{1-\alpha})>0$.
+ Given $f_0+W_k\ge0$, the cross-partial of $V^V$ in $(\mu,p)$ is strictly negative.
+ For $p>0$, the cross-partials in $\mu$ and each of $f_0$, $W_k$, and $\theta$ are also strictly negative.
+ Strictly decreasing differences give monotone selections \cite{topkis1998supermodularity}.
+\end{proof}
+\rev{This is a stagewise result, conditional on violating and holding the other parameters and continuation values fixed. It does not say that the total probability of sanction $p\beta(\mu^*)$ decreases, or that the population of violators becomes less profitable. Stronger enforcement can reduce an individual deviation while selecting higher-benefit opportunities among remaining violators. Neither response has been established empirically for strategic reports.}
+The recursive benchmark is in Appendix~\ref{app:sequential}.
+
+\section{Mixed-sign profiles: masking}\label{sec:mixed}
+Let $\bxi=\bu-\bw$ be the signed deviation, with componentwise parts $\bxi^+=\bu$ and $\bxi^-=\bw$.
+Let $\Xi=\{\bxi:-\hat{\mathbf q}\le\bxi\le\bar{\boldsymbol\ell}-\hat{\mathbf q}\}$ be the signed report box.
+Then $\br\sim\mathcal N(\bxi,\Sigma)$.
+\rev{For mixed profiles, first consider the nonnegative gain surrogate $\pi^+(\bu)+\pi^-(\bw)$. This is a convex, piecewise-linear function $g(\bxi)=\bcp^\top\bxi^++\bcm^\top\bxi^-$. It omits losses on unprofitable directions and is not generally the true net gain.}
+Let $\tau_\pm=0$, and let $\bar\mu^\star=z_{1-\bar\alpha}+z_{\bar q}$ with $\bar q\in(\bar\alpha,1)$.
+Joint tests $\phi(\br)$ of $\bxi=\bnull$, together with their blind sets and evasion values over $\Xi\setminus\{\bnull\}$, are defined as in \eqref{eq:G} with gain $g$.
+Let $\tilde\sigma_{c_\pm}$ denote the constant $\tsigc$ of Theorem~\ref{thm:cone} computed for $\bcp$ and $\bcm$ \rev{(zero if the corresponding vector is zero)}.
+Let $\Gamma=\sup\{g(\bxi):\nrm{\bxi}\le1\}$, and assume that some \rev{nonzero} maximizer scaled by $\bar\mu^\star$ lies in $\Xi$.
+Then Lemma~\ref{lem:master}(a) with $\bb_0=\bnull$ implies that every level-$\bar\alpha$ joint test has evasion value at least $\bar\mu^\star\Gamma$.
+Restricting $\bxi$ to $\bxi\ge\bnull$ or $\bxi\le\bnull$ shows $\Gamma\ge\max\{\tilde\sigma_{c_+},\tilde\sigma_{c_-}\}$.
+A single half-space test need not attain $\bar\mu^\star\Gamma$, because $g$ is linear only within each orthant.
+The Bonferroni pair can do much worse, as the following example shows.
+
+\begin{remark}[Zero-cost masking in the benchmark]\label{rem:mask}
+ Let intervals $1$ and $2$ be strictly uncongested with $M_1,M_2<0$, so $c_{+,t}=0$ and $c_{-,t}=|M_t|$ there.
+ Withhold $w_1=x\le\hat q_1$, and overstate $u_2=|M_1|x/|M_2|$ within the cap. \rev{All other deviations are zero.}
+ Interval $2$ satisfies $k_2(\ell)\ge\hat q_2$ for every $\ell\ge\hat q_2$ (Appendix~\ref{app:allocation}), so $x_2=\hat q_2$.
+ The exact gain is therefore $|M_1|x$, which equals $g(\bxi)$.
+ However, $\bcp^\top(\bu-\bw)=0$ and $\bcm^\top(\bw-\bu)=0$.
+ Hence each directional test rejects with probability at most its level, and the flag probability is at most $\bar\alpha<\bar q$ for every feasible $x>0$.
+ \rev{The failure comes from cancellation in the statistics and a genuinely payoff-neutral overstatement under this benchmark. Retaining untruncated slopes does not alone remove such a neutral direction. Applicable shortfall settlements may make it costly; additional independent evidence or a joint test may also help. Whether these remedies work depends on the payoff and observation model.}
+\end{remark}
+
+\begin{proposition}[Signed aligned test at smooth points]\label{prop:signed}
+ Suppose $a^+_t=a^-_t=:a_t$ for every $t$, so that each $\widetilde\pi_t$ is differentiable at $\hat q_t$.
+ Measure the gain of $\bxi$ by the signed linearization $\ba^\top\bxi$, which counts losses.
+ Let $\ba\ne\bnull$, $\sigma_a=(\ba^\top\Sigma\ba)^{1/2}$, and $\tau_\pm=0$, and assume $\bar\mu^\star\Sigma\ba/\sigma_a\in\Xi$.
+ Then $\phi_a(\br)=\ind\{\ba^\top\br/\sigma_a>z_{1-\bar\alpha}\}$ has level $\bar\alpha$ and attains the minimal evasion value $\sigma_a\bar\mu^\star$ over all level-$\bar\alpha$ tests of $\bxi=\bnull$, with no Bonferroni split.
+ In the benchmark, the condition holds in strictly congested intervals and in intervals with $M_t=0$.
+ \rev{Equality $c_{+,t}=c_{-,t}>0$ alone does not imply differentiability: the truncated surrogate then has the kink $c_{+,t}|\xi_t|$.}
+\end{proposition}
+\begin{proof}
+ Lemma~\ref{lem:master}(a) with $\bb_0=\bnull$ and $\bb_1=\bar\mu^\star\Sigma\ba/\sigma_a$, together with Lemma~\ref{lem:master}(b) \rev{applied to the nonzero signed vector $\ba$}, gives the lower bound $\sigma_a\bar\mu^\star$.
+ Since $\ba^\top\br\sim\mathcal N(\ba^\top\bxi,\sigma_a^2)$, the blind set of $\phi_a$ is $\{\bxi\in\Xi\setminus\{\bnull\}:\ba^\top\bxi\le\sigma_a\bar\mu^\star\}$, which attains the bound.
+\end{proof}
+
+\revnote{The masking example is preserved but its proposed remedy is no longer asserted as sufficient. A signed linear payoff is different from a sum of positive directional gains. The joint minimax problem with a kinked gain is still open here.}
+
+\section{Positioning and limitations}
+Theorem~\ref{thm:minimax} is the classical one-sided test of a linear functional of a Gaussian mean, evaluated where the box null touches the tangent half-space.
+It therefore specializes strategic data verification and Neyman--Pearson detection \cite{avenhausjaech1981,avenhausbattenberg1991,hu2025np,tondi2019detection}.
+The audit extension sits within the inspection-game literature \cite{canty2001timely,avenhaus2005playing,avenhaus2002inspection}.
+The availability-report setting complements work on false attestations in electricity markets \cite{shan2015attestation}.
+\rev{The paper connects market-dependent gain calibration to the evasion frontier, cone restriction, conditional stealth effect and mixed-sign masking problem. The joint minimax test for kinked mixed-sign gains is not solved here.}
+
+The gain model is linearized at public calibrations.
+\rev{In the proportional benchmark, for profitable overstatement the exact gain is concave and saturates; the local linearization is an upper bound when the true slope is used. For profitable withholding the exact gain is at least its true local linearization, and can steepen upon entering the uncongested branch. Neither bound is guaranteed for estimated slopes or different settlement rules. A large extremal deviation may leave the local linear region.}
+The cone-constrained result is stated for $\tau=0$.
+For $\tau>0$ without $\Sigma\bc\ge\bnull$, the null point must be optimized jointly with the alternative.
+\rev{We make no general non-Gaussian minimax claim. The theory is conditional on a price-taking operator, fixed other reports, a known gain model, calibrated Gaussian errors and perfect audits. Physical dispatch, reserve activation and the full participation game are outside the theorem.}
+
+\rev{\paragraph{Regulatory objective.} Private gain is not system harm. A reporting error may have no realized delivery consequence; a small gain may coincide with a serious reliability failure. Recovery of money cannot undo physical nondelivery. Appendix~\ref{app:sequential} therefore remains a benchmark for recoverable economic harm and limited inspections, not a welfare optimum for the grid. Automatic market settlement, performance-related payments (such as AEMO's Frequency Performance Payments) and additional investigation-based sanctions are distinct mechanisms \cite{ercotrules,aemofpp}. The 2026 FERC report documents 2,016 electric surveillance reviews and 33 inquiries, with 12 referred for investigation; these are selected process counts, not detection probabilities or guilt findings. It also describes a negative-offer inquiry closed after equipment and hedging explanations were established \cite{ferc2026report}. Our synthetic monitoring experiments found that concentrating audits could leave greater deficiencies than uniform monitoring at the same expected audit count \cite{monitorcheckpoint}. A gain-aligned screen minimizes a gain-based evasion criterion within one window; it does not prove that allocating all inspections to high-gain operators minimizes system harm.}
+
+\rev{\paragraph{What is and is not validated.} The evidence supports shared physical constraints, reserve opportunity costs, distinct control and liability, and imperfect observability. It does not validate the assumed Gaussian reference law, actual reporting-gain coefficients, perfect proof, prevalence of deliberate misconduct, or an optimal sanction. Before operational use, calibrate the reference errors conditional on pre-report state using independent measurements and held-out windows, check bias, covariance, tails and false alarms, and compare screening rules at equal false-alarm budgets. Our previous modeled-label screening found weaker discrimination from prospective inputs than from retrospective realized data \cite{monitorcheckpoint}; retrospective association does not validate a prospective detector. Independently verified incident and non-incident labels are needed to estimate detection performance. Actual connection limits, private access rights, incident SOC, activation and audit costs remain incompletely observed. The reported counterfactuals do not identify misconduct by Anchor or Vortex.}
+
+\revnote{The empirical evidence motivates the assumptions but cannot prove them. The paper remains a focused generator--monitor theory rather than a fully calibrated market, detector or regulatory welfare model.}
+
+\appendix
+\section{Proof of Lemma~\ref{lem:gain}}\label{app:allocation}
+We have $x_t(\ell)=\min\{\hat q_t,\ell,K\ell/(\ell+S_t)\}$. \rev{At $\ell+S_t=0$, take $x_t=0$; this does not affect the derivatives at $\hat q_t>0$.}
+If $\hat q_t+S_t>K$, then $K\hat q_t/(\hat q_t+S_t)<\hat q_t$, so $x_t(\ell)=K\ell/(\ell+S_t)$ near $\hat q_t$.
+Its two-sided derivative there is $KS_t/(\hat q_t+S_t)^2$.
+If $\hat q_t+S_t=K$ and $\ell>\hat q_t$, then $k_t(\ell)-\hat q_t=S_t(\ell-\hat q_t)/(\ell+S_t)\ge0$, with equality when $S_t=0$.
+Hence $x_t(\ell)=\hat q_t$ to the right of $\hat q_t$, and the right derivative is zero.
+To the left of $\hat q_t$, the branch is uncongested, so $x_t(\ell)=\ell$ and the left derivative is one.
+If $\hat q_t+S_t<K$, then $K-\hat q_t>S_t$.
+For every $\ell\ge\hat q_t$, either $k_t(\ell)=\ell\ge\hat q_t$ or $k_t(\ell)=K\ell/(\ell+S_t)\ge\hat q_t$, since $\ell(K-\hat q_t)\ge\hat q_tS_t$.
+Hence the right derivative is zero, while the left derivative is one.
+Multiplying by $M_t$ and keeping the profitable sign gives $g_t^\pm$. \rev{At a cap only directions inside the report domain are available.}
+
+\section{Asymptotics of the omnibus screen}\label{app:omnibus}
+By rotational invariance, $\chi^2_T(\lambda)\overset{d}{=}Q_T+2\sqrt\lambda Z_1+\lambda$, where $Q_T=\sum_{t\le T}Z_t^2$ and the $Z_t$ are i.i.d.\ $\mathcal N(0,1)$.
+Let $\lambda_T=\omega\sqrt{2T}$ with $\omega>0$.
+The middle term divided by $\sqrt{2T}$ is $O_p(T^{-1/4})$, so the CLT and Slutsky's theorem give $(\chi^2_T(\lambda_T)-T)/\sqrt{2T}\Rightarrow\mathcal N(\omega,1)$.
+The CLT and P\'olya's theorem give $(\chi^2_{T,1-\alpha}-T)/\sqrt{2T}\to z_{1-\alpha}$.
+Hence the power at $\lambda_T$ tends to $\Phi(\omega-z_{1-\alpha})$.
+Taking $\omega=\mu^\star\pm\varepsilon$ \rev{with $0<\varepsilon<\mu^\star$} and using monotonicity yields $\bar\lambda_T/\sqrt{2T}\to\mu^\star$.
+
+\section{Audit-budget benchmark}\label{app:sequential}
+\rev{For this appendix only, let $c_a\ge0$ be audit cost and $\eta\ge0$ a coefficient converting excess private gain into a modeled recoverable economic harm. A detected violation recovers all of this modeled harm and gives the monitor continuation value zero. These assumptions are deliberately stylized; real reliability harm may remain after detection. Windows are identical in the benchmark, with the conditional observation law valid given prior history. Payoffs are expressed relative to the gain-maximizing compliant action.}
+Let $W_k,W_u$ (operator) and $I_k,I_u$ (monitor) be the continuation values after retaining and using an audit.
+The stage payoffs are
+\begin{equation*}
+\begin{aligned}
+ V^C&=W_k-\alpha p(F_{fa}+W_k-W_u),\\
+ I^C&=I_k-\alpha p(c_a+I_k-I_u),\\
+ I^V&=-\eta\sigc\mu+I_k+p\beta(\mu)(\eta\sigc\mu-I_k-c_a).
+\end{aligned}
+\end{equation*}
+The boundary conditions are $V(0,m)=I(0,m)=0$, $V(n,0)=n\sigc\mu_{\max}$, $I(n,0)=-n\eta\sigc\mu_{\max}$, and $(V,I)(n,m)=(V,I)(n,n)$ for $m>n$.
+\rev{At a stage without commitment, the monitor chooses $p$ and the operator chooses compliance or a violation simultaneously; mixed equilibria exist by compactness and continuity on the disjoint union of the compliant action and the closed violation interval \cite{glicksberg1952further}.}
+Continuation values depend on equilibrium selection.
+If violation occurs with probability $r$ at intensity $\mu$, the monitor's payoff has slope in $p$
+\begin{equation}
+ \Delta(r,\mu)=r\beta(\mu)(\eta\sigc\mu-I_k-c_a)-(1-r)\alpha(c_a+I_k-I_u).
+ \label{eq:slope}
+\end{equation}
+An interior single-intensity equilibrium with $\eta\sigc\mu^*-I_k-c_a>0$ \rev{and $c_a+I_k-I_u>0$} satisfies
+\begin{equation}
+\begin{aligned}
+ r^*&=\frac{\alpha(c_a+I_k-I_u)}{\alpha(c_a+I_k-I_u)+\beta(\mu^*)(\eta\sigc\mu^*-I_k-c_a)},\\
+ V^C(p^*)&=V^V(p^*,\mu^*)=\max_{\mu}V^V(p^*,\mu).
+\end{aligned}
+ \label{eq:eq}
+\end{equation}
+The resulting values are $V(n,m)=V^C(p^*)$ and $I(n,m)=I_k-r^*\eta\sigc\mu^*$.
+\rev{Holding continuation values and other parameters fixed in this region, the expression for $r^*$ decreases with $\mu^*$. It is not a comparative static of the entire dynamic equilibrium.}
+
+\begin{proposition}[Commitment benchmark]\label{prop:commit}
+ \begin{enumerate}[label=(\alph*)]
+  \item If \rev{$m\ge1$ and} $c_a+I_k-I_u>0$, every stage equilibrium \rev{without commitment} has a material violation with positive probability.
+  \item Let the monitor commit to $p\in(0,1]$, with $m\ge n$ and $F_{fa}=0$, and let indifference favor $\bdt$.
+        Then the operator complies in every window if and only if $f_0\ge\sigc\sup_{\mu\in[\underline\mu,\mu_{\max}]}\max\{0,h(\mu)\}$ with $(p_A,p_N)=(p,0)$.
+        The expected audit cost is $n\alpha pc_a$ under safe-harbor compliance and $n\alpha_hpc_a$ \rev{if the operator instead always reports truthfully}.
+ \end{enumerate}
+\end{proposition}
+\begin{proof}
+ (a) If $r=0$, then $\Delta<0$, so $p=0$.
+ But then $V^V(0,\mu_{\max})>V^C(0)$, a contradiction.
+ (b) Since $m\ge n$, the budget never binds, so $W_k=W_u$.
+ Under future compliance with $F_{fa}=0$, $W_k=0$, so $V^V-V^C=U(\mu)$ from \eqref{eq:U}.
+ Backward induction from the last window gives the condition in every window.
+\end{proof}
+With $F_{fa}>0$ under committed compliance, $W_k=W_u=-(n-1)\alpha pF_{fa}$.
+Then $V^V-V^C=\sigc\mu-p\beta(\mu)[(1+\theta)\sigc\mu+f_0+W_k]+\alpha pF_{fa}$.
+Friction thus erodes deterrence through both the reduced effective fine $f_0+W_k$ and the avoided compliant-audit burden.
+
+\revnote{The audit-budget equations retain their original benchmark. They assume recoverable economic harm and perfect verification; they are not a model of reversible reliability damage. The stagewise mixing result holds at fixed continuation values.}
+
+\section{Notation}\label{app:notation}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+ \toprule Symbol & Meaning \\ \midrule \endfirsthead
+ \toprule Symbol & Meaning \\ \midrule \endhead
+ \bottomrule \endfoot
+ $t,T,i,j$ & Interval, window length, focal and generic operator. \\
+ $\mathbf 1,\bnull,\ind\{\cdot\}$ & All-ones vector, zero vector, componentwise indicator. \\
+ $\ell_t,\boldsymbol\ell,\bar\ell,\bar{\boldsymbol\ell}$ & Report, report vector, cap, cap vector. \\
+ $\hat q_t,\hat{\mathbf q},u_t,w_t,\bu,\bw$ & Honest availability, overstatement, withholding, and their vectors. \\
+ \rev{$R_t,q_t^{\rm del},q_t^{\uparrow},q_t^{\downarrow}$} & \rev{Commitment, delivery-time capability, upward and downward capability in the physical example.} \\
+ \rev{$g_t,W_t,c_t^{\rm ch},d_t^{\rm dis},s_t^{\rm soc}$} & \rev{Wind output and availability, charging, discharging and stored energy.} \\
+ \rev{$\Delta_t,h,\eta_{\rm ch},\eta_{\rm dis}$} & \rev{Interval length, activation duration, charging and discharging efficiencies.} \\
+ \rev{$s^{\min},s^{\max},P^{\rm ch},P^{\rm dis},K^{\rm imp},K^{\rm exp}$} & \rev{Storage bounds, charging and discharging ratings, import and export limits.} \\
+ $s_t,A_t,\Pi_t,\widetilde\pi_t,\pi^\pm$ & Public state, schedule and payoff maps, reporting gains. \\
+ $\partial^\pm_{\ell_t},a^\pm_t,a_t,\ba$ & One-sided derivatives, untruncated slopes, common slope, its vector. \\
+ $c_{\pm,t},\bcp,\bcm,g_t^\pm$ & Truncated gain weights, gain vectors, benchmark gains. \\
+ $S_t,K,\rho_t,k_{j,t},k_t,x_t$ & Others' reports, export limit, allocation factor, allocations, realized export. \\
+ $P_t,C_t,M_t,M_t^\pm$ & Price, marginal cost, \rev{interval margin}, and its parts. \\
+ \rev{$b_t,R_t^\uparrow,R_t^\downarrow$} & \rev{Signed battery power and directional reserve quantities.} \\
+ \rev{$a,f,m_w,t_w,\vartheta$} & \rev{Illustrative reserve payment, deficiency charge, foregone wind margin, compensation and liability share.} \\
+ \rev{$b_c,s_c,\varepsilon$} & \rev{Actual score-error mean, standard deviation and uniform gain-calibration error bound.} \\
+ $q^{\mathrm{ref}}_t,\mathbf q^{\mathrm{ref}},e_t,\be,\Sigma,\br$ & Reference forecast, its vector, errors, covariance, residual. \\
+ $\zeta,\bd,\bc,\bv,\bar{\bd}$ & Tail, deviation, weights, oriented residual, bound. \\
+ $\E_{\bb},\bb_0,\bb_1$ & Expectation under $\bv\sim\mathcal N(\bb,\Sigma)$; generic mean vectors. \\
+ $\tau_\pm,\tau,\mathcal D,D_0,D_1$ & Tolerances and feasible, compliant, violating sets. \\
+ $\bar\alpha,\alpha_\pm,\alpha,\alpha_h,\bar q$ & Overall, tail, selected, and equivalent levels; \rev{alarm-probability ceiling}. \\
+ $\Phi,\varphi,z_p,\Pr$ & Normal cdf and density, normal quantile, probability. \\
+ $B_\phi,\Ev,\nrm{\cdot},\varrho,D_{\mathrm{KL}}$ & Blind set, evasion value, Mahalanobis norm, radius, KL divergence. \\
+ $\sigc,\tsigc,\tilde\sigma_{c_\pm},\sigma_a,\sigma_t^2$ & Gain-weighted noise, cone-constrained versions, signed version, diagonal variance. \\
+ $\mu^\star,\bar\mu^\star$ & Tail and overall detection margins. \\
+ $\bdt,\bdo,\tilde{\mathbf d},\lambda_{\mathrm{KKT}},\boldsymbol\nu,\boldsymbol\iota_t$ & \rev{Gain-maximizing compliant profile}, least-favorable violation, cone maximizer, KKT multipliers, standard basis vector. \\
+ $\phi,\phi_c,\tilde\phi,\phi_\chi,\phi_a,\beta_c$ & Generic, aligned, cone-aligned, omnibus, and signed tests; aligned power. \\
+ $\chi^2_{T,1-\alpha},\chi^2_T(\lambda),\lambda,\bar\lambda_T$ & Central quantile, noncentral law, noncentrality, threshold noncentrality. \\
+ $Q_T,Z_t,\lambda_T,\omega,\varepsilon,o(1),O_p$ & Asymptotic proof variables and order symbols. \\
+ $\bxi,\bxi^\pm,\Xi,g,\Gamma$ & Signed deviation, its parts, signed box, mixed gain \rev{surrogate}, its unit-ball maximum. \\
+ $y,\mu,G,\beta(\mu),\mu_{\max},\underline\mu$ & Scalar statistic, normalized and raw excess gain, alarm rate, bounds. \\
+ $p_A,p_N,p,\Lambda,\Lambda_0$ & Audit probabilities and their baseline. \\
+ $f_0,\theta,\underline\theta,\kappa,h(\mu),U$ & Fixed and proportional sanctions, thresholds, operator payoff. \\
+ $F_{fa},c_a,\eta$ & False-alarm friction, audit cost, \rev{recoverable-harm coefficient}. \\
+ $n,m,V,I,W_k,W_u,I_k,I_u$ & Windows, audits, and continuation values. \\
+ $V^C,V^V,I^C,I^V,r,r^*,p^*,\mu^*,\Delta,\mathcal M$ & Stage payoffs, mixing, slope, best-response set. \\
+\end{longtable}
+
+{\small
+\begin{thebibliography}{99}
+ \bibitem{avenhausbattenberg1991} R.~Avenhaus, H.~P.~Battenberg, B.~J.~Falkowski, ``Optimal data verification tests,'' \emph{Oper.\ Res.}, 39(2):341--348, 1991.
+ \bibitem{avenhausjaech1981} R.~Avenhaus, J.~Jaech, ``On subdividing material balances in time and/or space,'' \emph{J.\ Inst.\ Nucl.\ Mater.\ Manag.}, 10(3):24--33, 1981.
+ \bibitem{avenhaus2005playing} R.~Avenhaus, M.~J.~Canty, ``Playing for time: A sequential inspection game,'' \emph{European J.\ Oper.\ Res.}, 167:475--492, 2005.
+ \bibitem{canty2001timely} M.~J.~Canty, D.~Rothenstein, R.~Avenhaus, ``Timely inspection and deterrence,'' \emph{European J.\ Oper.\ Res.}, 131(1):208--223, 2001.
+ \bibitem{ferc2026rockaway} Federal Energy Regulatory Commission, \emph{MPH Rockaway Peakers, LLC and Bayswater Peaking Facility, LLC}, Order Approving Stipulation and Consent Agreement, 195 FERC \P\ 61,019, Docket No.\ IN25-10-000, Apr.\ 8, 2026.
+ \bibitem{hu2025np} Y.~Hu, J.~Chen, Q.~Zhu, ``Game-theoretic Neyman--Pearson detection to combat strategic evasion,'' \emph{IEEE Trans. Inf.\ Forensics Security}, 20:516--530, 2025.
+ \bibitem{shan2015attestation} Y.~Shan et al., ``Generation bidding game with potentially false attestation of flexible demand,'' \emph{EURASIP J.\ Adv.\ Signal Process.}, 2015:29, 2015.
+ \bibitem{tondi2019detection} B.~Tondi, N.~Merhav, M.~Barni, ``Detection games under fully active adversaries,'' \emph{Entropy}, 21(1):23, 2019.
+ \bibitem{avenhaus2002inspection} R.~Avenhaus, B.~von Stengel, S.~Zamir, ``Inspection games,'' in \emph{Handbook of Game Theory}, vol.~3, Elsevier, 2002, pp.~1947--1987.
+ \bibitem{becker1968crime} G.~S.~Becker, ``Crime and punishment: An economic approach,'' \emph{J.\ Polit.\ Econ.}, 76(2):169--217, 1968.
+ \bibitem{glicksberg1952further} I.~L.~Glicksberg, ``A further generalization of the Kakutani fixed point theorem,'' \emph{Proc.\ AMS}, 3(1):170--174, 1952.
+ \bibitem{lehmann2005testing} E.~L.~Lehmann, J.~P.~Romano, \emph{Testing Statistical Hypotheses}, 3rd ed., Springer, 2005.
+ \bibitem{polinsky2000economic} A.~M.~Polinsky, S.~Shavell, ``The economic theory of public enforcement of law,'' \emph{J.\ Econ.\ Lit.}, 38(1):45--76, 2000.
+ \bibitem{topkis1998supermodularity} D.~M.~Topkis, \emph{Supermodularity and Complementarity}, Princeton Univ.\ Press, 1998.
+
+ \bibitem{ferc2024vista}\rev{Federal Energy Regulatory Commission, Vista Energy Storage, LLC, 188 FERC \P\ 61,112, Docket IN24-11-000, Aug.~6, 2024; \href{https://www.ferc.gov/all-civil-penalty-actions-2024}{official case summary} and 2024 Report on Enforcement (Vista investigation).}
+
+ \bibitem{ferc2024arlington}\rev{Federal Energy Regulatory Commission, Arlington Energy Center LLC et al., settlement agreement, Docket IN24-10-000, 2024. \href{https://ferc.gov/sites/default/files/2024-08/20240808-188FERC61117-IN24-10-000-Arlington\%20Energy\%20et\%20al-Settlement\%20Agreement.pdf}{Official settlement}.}
+ \bibitem{aer2026ea}\rev{Australian Energy Regulator, EnergyAustralia Pty Ltd, infringement notices INF-20260003--INF-20260012, Oct.\ 2, 2026. \href{https://www.aer.gov.au/publications/reports/compliance/energyaustralia-alleged-breaches-national-electricity-rules}{Case documents}.}
+ \bibitem{ferc2026report}\rev{Federal Energy Regulatory Commission, \emph{2026 Report on Enforcement}, pp.\ 56--58, 73--74, 2026. \href{https://www.ferc.gov/media/report-2026-report-enforcement}{Official report}.}
+ \bibitem{puctvortex}\rev{Public Utility Commission of Texas, Project 35077, items \href{https://interchange.puc.texas.gov/Documents/35077_1268_1130605.PDF}{1268} and \href{https://interchange.puc.texas.gov/Documents/35077_1263_1128602.PDF}{1263}, Azure Sky Wind and Azure Sky Wind Storage interconnection agreements, Exhibit C, 2021.}
+ \bibitem{eia860}\rev{U.S. Energy Information Administration, \href{https://www.eia.gov/electricity/data/eia860/}{Form EIA-860}, 2025 final generator and energy storage data.}
+ \bibitem{ercotrules}\rev{ERCOT, \href{https://www.ercot.com/mktrules/nprotocols/library}{Nodal Protocols}, Apr.\ 1, 2025 and Mar.\ 2, 2026 compilations, Sections 6 and 8; \href{https://www.ercot.com/mktrules/issues/NPRR1282}{NPRR1282}, ESR ancillary-service duration.}
+ \bibitem{aemomass}\rev{Australian Energy Market Operator, \emph{Market Ancillary Service Specification}, v7.0 (effective Feb.\ 1, 2022), Sections 2, 5 and 7; v8.0--8.2. \href{https://www.aemo.com.au/consultations/current-and-closed-consultations/mass-consultation}{Historical consultation and v7.0}.}
+ \bibitem{aemosampling}\rev{University of Melbourne, \emph{Fast FCAS sampling verification}, Phase 2 and Phase 3 reports for AEMO's MASS consultation. \href{https://www.aemo.com.au/consultations/current-and-closed-consultations/mass-consultation}{Reports}.}
+ \bibitem{aemofpp}\rev{Australian Energy Market Operator, \emph{Frequency Performance Payments Factor Calculation Guide}, Dec.\ 2024. \href{https://www.aemo.com.au/initiatives/major-programs/nem-reform-program/nem-reform-program-initiatives/frequency-performance-payments-project}{Project documentation}.}
+ \bibitem{wallgrove}\rev{Transgrid, \href{https://www.transgrid.com.au/projects-innovation/wallgrove-grid-battery}{Wallgrove Grid Battery}, operations data and data dictionary, Dec.\ 2021--Dec.\ 2023.}
+ \bibitem{wallcheckpoint}\rev{Wind Shared Line, \emph{Wallgrove upload validation}, internal research checkpoint, Dec.\ 2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/f4169a3e7c581416e50cdf0e2b1e1c543fc71b01/unified/independent_research/empirical_evidence/upload_validation}{Report and numerical summary}.}
+ \bibitem{casecheckpoint}\rev{Wind Shared Line, \emph{Interconnection agreements, ERCOT price join and Australian case replay}, internal research checkpoint, Dec.\ 2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/5ad6d391f49f72a4bcab7c3760e6b731c8eb97b5/unified/independent_research/empirical_evidence/interconnection_case_replay}{Report and case summary}.}
+ \bibitem{marketcheckpoint}\rev{Wind Shared Line, \emph{ERCOT spatial prices and CAISO market stages}, internal research checkpoint, Dec.~2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/47c13deaf175e1a8b002f6a2ffd103de1f6dfbb4/unified/independent_research/empirical_evidence/market_structure_followup}{Report and numerical summary}.}
+ \bibitem{pilotcheckpoint}\rev{Wind Shared Line, \emph{Matched ERCOT pilot and game definition}, internal research checkpoint, Dec.~2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/429c367f00b04bbb5910a2d5c2a854336f0cbda6/unified/independent_research/empirical_evidence/ercot_matched_pilot}{Report and numerical summary}.}
+ \bibitem{monitorcheckpoint}\rev{Wind Shared Line, \emph{Strategic compliance: validation and monitoring design}, internal research checkpoint, Dec.~2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/9a635f08fd24d84d3ce7906fd80a74e58c33ec47/unified/independent_research/compliance_policy_validation}{Report and numerical experiments}.}
+
+ \bibitem{corecheckpoint}\rev{Wind Shared Line, \emph{Fundamental game reassessment}, internal research checkpoint, Dec.\ 2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/36a83d26b2acfa4a12ef76b7f313ae8b271bb4d7/unified/independent_research/core_game_reassessment}{Report and numerical summary}.}
+ \bibitem{gamecheckpoint}\rev{Wind Shared Line, \emph{Fundamental games: voluntary participation, control and settlement}, internal research checkpoint, Dec.\ 2026. \href{https://github.com/alcohol-freeWhisky/colocated-wind-storage-wargame/tree/20d0ea00ede8b17268fb8e6ee2903b69f7318d61/unified/independent_research/fundamental_games}{Report, robustness results and core models}.}
+\end{thebibliography}}
+\end{document}
