@@ -1,0 +1,13 @@
+test,site,mean,lo,hi,without_Apr7,positive,negative
+flex_vs_forced_block_profit,Anchor,2476.600,1870.401,3135.953,2182.929,58,0
+flex_vs_best_binary_participation,Anchor,782.444,691.628,866.187,770.604,58,0
+full_recovery_reliable_minus_no_fee,Anchor,51.701,42.150,60.940,52.577,55,0
+joint_vs_fixed_quota_surplus,Anchor,7072.557,5461.195,8860.967,6293.104,60,0
+net_vs_resource_fixed_cost,Anchor,2402.427,1809.278,3003.415,2443.147,55,0
+transfer_vs_no_fee_reliable,Anchor,17.411,11.084,23.549,17.706,28,0
+flex_vs_forced_block_profit,Vortex,4484.674,3520.041,5403.123,4111.510,59,0
+flex_vs_best_binary_participation,Vortex,1369.542,1230.211,1515.448,1348.063,59,0
+full_recovery_reliable_minus_no_fee,Vortex,91.474,75.666,107.441,93.025,56,0
+joint_vs_fixed_quota_surplus,Vortex,11187.310,8311.101,14754.945,9503.177,60,0
+net_vs_resource_fixed_cost,Vortex,4569.134,3588.634,5517.415,4646.577,58,0
+transfer_vs_no_fee_reliable,Vortex,30.612,20.260,41.619,31.131,29,0
