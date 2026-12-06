@@ -1,0 +1,7 @@
+notice,event_calendar_AEST,duid,energy_target_MW,awards_MW,computed_avail_MW,energy_price_AUD_MWh,gross_FCAS_AUD,prior6h_deltaSOC_proxy_MWh,peer_n,peer_flag_count,price_percentile,classification
+INF-20260003,2023-12-04 00:40,GANNBG1,0,0/0/0/0,0/0/0/0,77.28024,0,-32.8115304,3052,0,0.715924,timestamp_conflict
+INF-20260004,2023-10-29 23:05,BALBG1,0,30/30/30,30/30/30,55.11001,18.573725,-14.5363341,7953,0,0.780586,positive_award_no_screen_flag
+INF-20260005,2023-09-24 14:40,BALBL1,0,28/30/30,28/30/30,-58.25,170.631667,27.6561583,6875,0,0.116073,positive_award_no_screen_flag
+INF-20260006,2024-01-30 04:55,RIVNBG2,0,64.99936,64.99936,88,21.6664533,-0.14356994,2479,0,0.795079,positive_award_no_screen_flag
+INF-20260007,2023-12-10 16:40,DPNTBG1,0,25,25,59.97,6.91666667,13.8715457,1877,0,0.562067,positive_award_no_screen_flag
+INF-20260003_alt,2023-12-03 00:40,GANNBG1,0,10/10/10/15,10/10/10/15,88.92868,8.47916667,-43.4450733,,,,alternate_calendar_not_confirmed
