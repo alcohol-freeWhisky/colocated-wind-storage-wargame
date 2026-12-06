@@ -1,0 +1,110 @@
+[
+  {
+    "month": "2019-12",
+    "type": "DISPATCHLOAD",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2019/MMSDM_2019_12/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCHLOAD_201912010000.zip",
+    "blob": "8cc508dd75ea07fa64a34f88ad216e3f63a025be",
+    "crc32": 2488820512,
+    "uncompressed": 911042,
+    "rows": 4608
+  },
+  {
+    "month": "2019-12",
+    "type": "DISPATCHPRICE",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2019/MMSDM_2019_12/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCHPRICE_201912010000.zip",
+    "blob": "e9609f547493b4e3267496770c49956b0222d6ef",
+    "crc32": 2865794918,
+    "uncompressed": 1714934,
+    "rows": 4608
+  },
+  {
+    "month": "2019-12",
+    "type": "DISPATCH_UNIT_SCADA",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2019/MMSDM_2019_12/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCH_UNIT_SCADA_201912010000.zip",
+    "blob": "c4b673032baa3d320e81ccea59fdce45d395d190",
+    "crc32": 3736449372,
+    "uncompressed": 157029,
+    "rows": 2880
+  },
+  {
+    "month": "2022-01",
+    "type": "DISPATCHLOAD",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2022/MMSDM_2022_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCHLOAD_202201010000.zip",
+    "blob": "28c88f83e255a8870df1fc284bf7543c12762577",
+    "crc32": 1601896454,
+    "uncompressed": 596458,
+    "rows": 2916
+  },
+  {
+    "month": "2022-01",
+    "type": "DISPATCHPRICE",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2022/MMSDM_2022_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCHPRICE_202201010000.zip",
+    "blob": "f789453fcaf05a89bb48e5a5567025ac2ad29f04",
+    "crc32": 1658887605,
+    "uncompressed": 1060677,
+    "rows": 2880
+  },
+  {
+    "month": "2022-01",
+    "type": "DISPATCH_UNIT_SCADA",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2022/MMSDM_2022_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_DVD_DISPATCH_UNIT_SCADA_202201010000.zip",
+    "blob": "4c9263febfb735a25a9e8ab7a856c088132e495b",
+    "crc32": 3806459879,
+    "uncompressed": 163520,
+    "rows": 2880
+  },
+  {
+    "month": "2025-01",
+    "type": "DISPATCHLOAD",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2025/MMSDM_2025_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCHLOAD%23FILE01%23202501010000.zip",
+    "blob": "f886ca098abc6047b09e001a4b3bd6c031104cc7",
+    "crc32": 2802601627,
+    "uncompressed": 639313,
+    "rows": 2880
+  },
+  {
+    "month": "2025-01",
+    "type": "DISPATCHPRICE",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2025/MMSDM_2025_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCHPRICE%23FILE01%23202501010000.zip",
+    "blob": "ffd59796afa0e12e2c625688a7765a5badc633e1",
+    "crc32": 3231553362,
+    "uncompressed": 1104379,
+    "rows": 2880
+  },
+  {
+    "month": "2025-01",
+    "type": "DISPATCH_UNIT_SCADA",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2025/MMSDM_2025_01/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCH_UNIT_SCADA%23FILE01%23202501010000.zip",
+    "blob": "e2d5415084193d773ea0ff3561ac34fd645afebc",
+    "crc32": 17942816,
+    "uncompressed": 213096,
+    "rows": 2880
+  },
+  {
+    "month": "2026-04",
+    "type": "DISPATCHLOAD",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2026/MMSDM_2026_04/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCHLOAD%23FILE01%23202604010000.zip",
+    "blob": "376874a3b085e670fe657d152c5d48e456723deb",
+    "crc32": 1479614638,
+    "uncompressed": 655145,
+    "rows": 2880
+  },
+  {
+    "month": "2026-04",
+    "type": "DISPATCHPRICE",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2026/MMSDM_2026_04/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCHPRICE%23FILE01%23202604010000.zip",
+    "blob": "6b86dc296e65619b40c5ef91490ca1e3b10cb295",
+    "crc32": 974022338,
+    "uncompressed": 1059781,
+    "rows": 2880
+  },
+  {
+    "month": "2026-04",
+    "type": "DISPATCH_UNIT_SCADA",
+    "path": "tests/fixtures/data/Data_Archive/Wholesale_Electricity/MMSDM/2026/MMSDM_2026_04/MMSDM_Historical_Data_SQLLoader/DATA/PUBLIC_ARCHIVE%23DISPATCH_UNIT_SCADA%23FILE01%23202604010000.zip",
+    "blob": "c964354c10016bc1647c216b4764fedeb009c6e6",
+    "crc32": 3069267529,
+    "uncompressed": 212626,
+    "rows": 2880
+  }
+]
