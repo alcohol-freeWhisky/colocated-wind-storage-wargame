@@ -1,0 +1,7 @@
+product,positive_valid_snapshots,duration_hours,zero_baseline_flags,constant_basepoint_flags,one_hour_flags
+REGUP,7077,0.5,207,308,2119
+REGDN,6326,0.5,687,984,1756
+RRSPFR,17212,0.5,240,486,4213
+RRSFFR,9646,0.5,3496,3452,4674
+ECRS,8800,1,86,37,86
+NSPIN,33935,4,616,4185,9
