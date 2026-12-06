@@ -1,0 +1,1190 @@
+{
+  "counts": [
+    {
+      "m": 1,
+      "gain_members": 124.82575592153962,
+      "gain_all": 115.66210126521874,
+      "gain_nonmembers": -9.163654656320913,
+      "local_gain_sum": 133.76782165622924,
+      "planner_gain": 123.92444665011969
+    },
+    {
+      "m": 2,
+      "gain_members": 247.7815602927741,
+      "gain_all": 232.60881910447347,
+      "gain_nonmembers": -15.172741188300627,
+      "local_gain_sum": 266.67613484616794,
+      "planner_gain": 246.3510905187691
+    },
+    {
+      "m": 3,
+      "gain_members": 367.84995872638956,
+      "gain_all": 350.84181440128935,
+      "gain_nonmembers": -17.008144325100222,
+      "local_gain_sum": 398.7921707429724,
+      "planner_gain": 367.1596828405866
+    },
+    {
+      "m": 4,
+      "gain_members": 484.29814100115965,
+      "gain_all": 471.7902894315163,
+      "gain_nonmembers": -12.507851569643362,
+      "local_gain_sum": 530.245037229046,
+      "planner_gain": 486.39286046291204
+    },
+    {
+      "m": 5,
+      "gain_members": 596.7630265173622,
+      "gain_all": 596.7630265173622,
+      "gain_nonmembers": 0.0,
+      "local_gain_sum": 661.2690022707022,
+      "planner_gain": 604.1269440159017
+    }
+  ],
+  "windows": [
+    {
+      "mech": "C0",
+      "L": 1,
+      "mode": "midnight",
+      "gain": 1.161607349107256
+    },
+    {
+      "mech": "C0",
+      "L": 1,
+      "mode": "peak_centered",
+      "gain": 62.26419673457652
+    },
+    {
+      "mech": "C0",
+      "L": 2,
+      "mode": "midnight",
+      "gain": 11.426189007051995
+    },
+    {
+      "mech": "C0",
+      "L": 2,
+      "mode": "peak_centered",
+      "gain": 71.60022725930492
+    },
+    {
+      "mech": "C0",
+      "L": 4,
+      "mode": "midnight",
+      "gain": 52.99125626073449
+    },
+    {
+      "mech": "C0",
+      "L": 4,
+      "mode": "peak_centered",
+      "gain": 239.62182442523596
+    },
+    {
+      "mech": "C0",
+      "L": 8,
+      "mode": "midnight",
+      "gain": 166.57920873724962
+    },
+    {
+      "mech": "C0",
+      "L": 8,
+      "mode": "peak_centered",
+      "gain": 433.5706753251434
+    },
+    {
+      "mech": "C0",
+      "L": 12,
+      "mode": "midnight",
+      "gain": 286.0993620619153
+    },
+    {
+      "mech": "C0",
+      "L": 12,
+      "mode": "peak_centered",
+      "gain": 456.8708785933547
+    },
+    {
+      "mech": "C0",
+      "L": 24,
+      "mode": "midnight",
+      "gain": 605.3997724359381
+    },
+    {
+      "mech": "C0",
+      "L": 24,
+      "mode": "peak_centered",
+      "gain": 605.3997724359381
+    },
+    {
+      "mech": "C1",
+      "L": 1,
+      "mode": "midnight",
+      "gain": 4.994547089116228
+    },
+    {
+      "mech": "C1",
+      "L": 1,
+      "mode": "peak_centered",
+      "gain": 68.77376870999645
+    },
+    {
+      "mech": "C1",
+      "L": 2,
+      "mode": "midnight",
+      "gain": 15.46925296018789
+    },
+    {
+      "mech": "C1",
+      "L": 2,
+      "mode": "peak_centered",
+      "gain": 78.12589182603485
+    },
+    {
+      "mech": "C1",
+      "L": 4,
+      "mode": "midnight",
+      "gain": 55.86865185952067
+    },
+    {
+      "mech": "C1",
+      "L": 4,
+      "mode": "peak_centered",
+      "gain": 242.87969871924247
+    },
+    {
+      "mech": "C1",
+      "L": 8,
+      "mode": "midnight",
+      "gain": 171.14471355819407
+    },
+    {
+      "mech": "C1",
+      "L": 8,
+      "mode": "peak_centered",
+      "gain": 445.74730515344896
+    },
+    {
+      "mech": "C1",
+      "L": 12,
+      "mode": "midnight",
+      "gain": 297.53980170469396
+    },
+    {
+      "mech": "C1",
+      "L": 12,
+      "mode": "peak_centered",
+      "gain": 468.0683400782375
+    },
+    {
+      "mech": "C1",
+      "L": 24,
+      "mode": "midnight",
+      "gain": 624.1287796076973
+    },
+    {
+      "mech": "C1",
+      "L": 24,
+      "mode": "peak_centered",
+      "gain": 624.1287796076973
+    },
+    {
+      "mech": "NC",
+      "L": 1,
+      "mode": "midnight",
+      "gain": 2.0511388627211584
+    },
+    {
+      "mech": "NC",
+      "L": 1,
+      "mode": "peak_centered",
+      "gain": 52.75259588154006
+    },
+    {
+      "mech": "NC",
+      "L": 2,
+      "mode": "midnight",
+      "gain": 9.580573678599986
+    },
+    {
+      "mech": "NC",
+      "L": 2,
+      "mode": "peak_centered",
+      "gain": 53.39436766318654
+    },
+    {
+      "mech": "NC",
+      "L": 4,
+      "mode": "midnight",
+      "gain": 30.204906542231544
+    },
+    {
+      "mech": "NC",
+      "L": 4,
+      "mode": "peak_centered",
+      "gain": 239.267408107917
+    },
+    {
+      "mech": "NC",
+      "L": 8,
+      "mode": "midnight",
+      "gain": 161.5722016979796
+    },
+    {
+      "mech": "NC",
+      "L": 8,
+      "mode": "peak_centered",
+      "gain": 481.29918439796893
+    },
+    {
+      "mech": "NC",
+      "L": 12,
+      "mode": "midnight",
+      "gain": 363.3360014546088
+    },
+    {
+      "mech": "NC",
+      "L": 12,
+      "mode": "peak_centered",
+      "gain": 524.835499195376
+    },
+    {
+      "mech": "NC",
+      "L": 24,
+      "mode": "midnight",
+      "gain": 719.3491080217194
+    },
+    {
+      "mech": "NC",
+      "L": 24,
+      "mode": "peak_centered",
+      "gain": 719.3491080217194
+    }
+  ],
+  "joint": [
+    {
+      "L": 1,
+      "m": 1,
+      "gain_members": 11.724490854568254,
+      "gain_all": 11.724490854568254,
+      "shortfall_mwh": 0.39377354893776245,
+      "n_deficient": 0.15
+    },
+    {
+      "L": 1,
+      "m": 2,
+      "gain_members": 23.448981709136508,
+      "gain_all": 23.448981709136508,
+      "shortfall_mwh": 0.7875470978755238,
+      "n_deficient": 0.3
+    },
+    {
+      "L": 1,
+      "m": 3,
+      "gain_members": 35.17347256370476,
+      "gain_all": 35.17347256370476,
+      "shortfall_mwh": 1.1813206468132849,
+      "n_deficient": 0.45
+    },
+    {
+      "L": 1,
+      "m": 4,
+      "gain_members": 46.897963418273015,
+      "gain_all": 46.897963418273015,
+      "shortfall_mwh": 1.575094195751046,
+      "n_deficient": 0.6
+    },
+    {
+      "L": 1,
+      "m": 5,
+      "gain_members": 58.622454272841274,
+      "gain_all": 58.622454272841274,
+      "shortfall_mwh": 1.9688677446888077,
+      "n_deficient": 0.75
+    },
+    {
+      "L": 4,
+      "m": 1,
+      "gain_members": 55.70857110318845,
+      "gain_all": 52.491297994152454,
+      "shortfall_mwh": 2.0332802145849453,
+      "n_deficient": 0.4666666666666667
+    },
+    {
+      "L": 4,
+      "m": 2,
+      "gain_members": 112.19512147509697,
+      "gain_all": 105.8911028002603,
+      "shortfall_mwh": 4.128146788563847,
+      "n_deficient": 0.9416666666666667
+    },
+    {
+      "L": 4,
+      "m": 3,
+      "gain_members": 168.12384660134884,
+      "gain_all": 158.67110637168494,
+      "shortfall_mwh": 6.270229463886453,
+      "n_deficient": 1.4166666666666667
+    },
+    {
+      "L": 4,
+      "m": 4,
+      "gain_members": 220.3038144079225,
+      "gain_all": 211.75357745520404,
+      "shortfall_mwh": 8.445157982502511,
+      "n_deficient": 1.8833333333333333
+    },
+    {
+      "L": 4,
+      "m": 5,
+      "gain_members": 266.28071549465176,
+      "gain_all": 266.28071549465176,
+      "shortfall_mwh": 10.638562086361768,
+      "n_deficient": 2.3333333333333335
+    },
+    {
+      "L": 8,
+      "m": 1,
+      "gain_members": 61.69197772663754,
+      "gain_all": 55.13597029556018,
+      "shortfall_mwh": 4.028191075916217,
+      "n_deficient": 0.4666666666666667
+    },
+    {
+      "L": 8,
+      "m": 2,
+      "gain_members": 122.2090500888817,
+      "gain_all": 111.68389187304798,
+      "shortfall_mwh": 8.215249757437034,
+      "n_deficient": 0.95
+    },
+    {
+      "L": 8,
+      "m": 3,
+      "gain_members": 180.65038002675394,
+      "gain_all": 167.5906257327125,
+      "shortfall_mwh": 12.546805786512198,
+      "n_deficient": 1.4416666666666667
+    },
+    {
+      "L": 8,
+      "m": 4,
+      "gain_members": 235.8228437527444,
+      "gain_all": 225.16212343122368,
+      "shortfall_mwh": 17.008488905091458,
+      "n_deficient": 1.9333333333333333
+    },
+    {
+      "L": 8,
+      "m": 5,
+      "gain_members": 285.6795021756794,
+      "gain_all": 285.6795021756794,
+      "shortfall_mwh": 21.58592885512456,
+      "n_deficient": 2.4166666666666665
+    },
+    {
+      "L": 24,
+      "m": 1,
+      "gain_members": 80.06341555763079,
+      "gain_all": 70.212156855248,
+      "shortfall_mwh": 17.791139422771188,
+      "n_deficient": 0.5666666666666667
+    },
+    {
+      "L": 24,
+      "m": 2,
+      "gain_members": 158.58645475888073,
+      "gain_all": 143.39229087589956,
+      "shortfall_mwh": 35.52739234639543,
+      "n_deficient": 1.1333333333333333
+    },
+    {
+      "L": 24,
+      "m": 3,
+      "gain_members": 234.32749928856927,
+      "gain_all": 216.83752318500177,
+      "shortfall_mwh": 52.84113923096659,
+      "n_deficient": 1.6916666666666667
+    },
+    {
+      "L": 24,
+      "m": 4,
+      "gain_members": 305.86522979386575,
+      "gain_all": 292.38682591628236,
+      "shortfall_mwh": 69.34674410348025,
+      "n_deficient": 2.2333333333333334
+    },
+    {
+      "L": 24,
+      "m": 5,
+      "gain_members": 370.8306412582833,
+      "gain_all": 370.8306412582833,
+      "shortfall_mwh": 84.52910729744197,
+      "n_deficient": 2.75
+    }
+  ],
+  "enforcement": [
+    {
+      "rule": "C0",
+      "rate": 0,
+      "n_actual": 3.3666666666666667,
+      "days_deficient": 42,
+      "shortfall_mwh": 46.98740386088524,
+      "net_gain": 605.399772099272,
+      "max_gap": 7.275957614183426e-12
+    },
+    {
+      "rule": "C0",
+      "rate": 5,
+      "n_actual": 2.8833333333333333,
+      "days_deficient": 39,
+      "shortfall_mwh": 21.449413436822397,
+      "net_gain": 432.88870470155535,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 10,
+      "n_actual": 2.5,
+      "days_deficient": 38,
+      "shortfall_mwh": 14.907974018147199,
+      "net_gain": 336.9770957552573,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 25,
+      "n_actual": 1.5,
+      "days_deficient": 25,
+      "shortfall_mwh": 6.311079800704067,
+      "net_gain": 192.65132408173852,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 50,
+      "n_actual": 0.43333333333333335,
+      "days_deficient": 9,
+      "shortfall_mwh": 1.4509284798127007,
+      "net_gain": 101.14054093449717,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 100,
+      "n_actual": 0.1,
+      "days_deficient": 2,
+      "shortfall_mwh": 0.3015119960625016,
+      "net_gain": 70.18185190855328,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 400,
+      "n_actual": 0.05,
+      "days_deficient": 1,
+      "shortfall_mwh": 0.03960997272916825,
+      "net_gain": 20.219582603230688,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C0",
+      "rate": 1600,
+      "n_actual": 0.0,
+      "days_deficient": 0,
+      "shortfall_mwh": 1.6446251767850604e-15,
+      "net_gain": -2.9103830456733705e-12,
+      "max_gap": 6.548361852765083e-11
+    },
+    {
+      "rule": "C1",
+      "rate": 0,
+      "n_actual": 3.3833333333333333,
+      "days_deficient": 43,
+      "shortfall_mwh": 49.99046826428771,
+      "net_gain": 596.763026231589,
+      "max_gap": 1.14502472570166e-06
+    },
+    {
+      "rule": "C1",
+      "rate": 5,
+      "n_actual": 2.9166666666666665,
+      "days_deficient": 40,
+      "shortfall_mwh": 22.841958791760984,
+      "net_gain": 409.3087788432797,
+      "max_gap": 0.0134517506667179
+    },
+    {
+      "rule": "C1",
+      "rate": 10,
+      "n_actual": 2.5166666666666666,
+      "days_deficient": 37,
+      "shortfall_mwh": 15.89558431215441,
+      "net_gain": 310.8047753063286,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C1",
+      "rate": 25,
+      "n_actual": 1.4333333333333333,
+      "days_deficient": 22,
+      "shortfall_mwh": 6.191948041524797,
+      "net_gain": 167.45216658576513,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C1",
+      "rate": 50,
+      "n_actual": 0.38333333333333336,
+      "days_deficient": 8,
+      "shortfall_mwh": 1.202490645226374,
+      "net_gain": 93.04122090743391,
+      "max_gap": 7.275957614183426e-12
+    },
+    {
+      "rule": "C1",
+      "rate": 100,
+      "n_actual": 0.08333333333333333,
+      "days_deficient": 1,
+      "shortfall_mwh": 0.26410199606250223,
+      "net_gain": 69.96486903957278,
+      "max_gap": 7.275957614183426e-12
+    },
+    {
+      "rule": "C1",
+      "rate": 400,
+      "n_actual": 0.05,
+      "days_deficient": 1,
+      "shortfall_mwh": 0.03960997272916884,
+      "net_gain": 20.219582603230446,
+      "max_gap": 1.4551915228366852e-11
+    },
+    {
+      "rule": "C1",
+      "rate": 1600,
+      "n_actual": 0.0,
+      "days_deficient": 0,
+      "shortfall_mwh": 2.228091785146565e-15,
+      "net_gain": -4.0624096679190796e-12,
+      "max_gap": 4.729372449219227e-11
+    }
+  ],
+  "architecture": [
+    {
+      "market": "DE",
+      "technology": "mixed_50_50",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 304.1760338484194,
+      "median": 232.90750564414884,
+      "positive_days": 26
+    },
+    {
+      "market": "DE",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 255.13143856412282,
+      "median": 128.94475568766393,
+      "positive_days": 27
+    },
+    {
+      "market": "DE",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 181.02335946090457,
+      "median": 93.95061392588104,
+      "positive_days": 22
+    },
+    {
+      "market": "DE",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 0.0,
+      "median": 0.0,
+      "positive_days": 0
+    },
+    {
+      "market": "DE",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 72.10150922007509,
+      "median": 28.261763627857363,
+      "positive_days": 25
+    },
+    {
+      "market": "DE",
+      "technology": "solar",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 304.1760338484199,
+      "median": 232.9075056441484,
+      "positive_days": 26
+    },
+    {
+      "market": "DE",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 123.2256055176756,
+      "median": 19.47438280248616,
+      "positive_days": 15
+    },
+    {
+      "market": "DE",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 123.2256055176756,
+      "median": 19.47438280248616,
+      "positive_days": 15
+    },
+    {
+      "market": "DE",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 0.0,
+      "median": 0.0,
+      "positive_days": 0
+    },
+    {
+      "market": "DE",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 0.0,
+      "median": 0.0,
+      "positive_days": 0
+    },
+    {
+      "market": "DE",
+      "technology": "standalone",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 304.17603384841976,
+      "median": 232.90750564414793,
+      "positive_days": 26
+    },
+    {
+      "market": "DE",
+      "technology": "wind",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 299.4263397134465,
+      "median": 232.90750564414793,
+      "positive_days": 24
+    },
+    {
+      "market": "DE",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 417.26184654712716,
+      "median": 212.24404795642658,
+      "positive_days": 27
+    },
+    {
+      "market": "DE",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 189.58323240090522,
+      "median": 119.69333769722925,
+      "positive_days": 23
+    },
+    {
+      "market": "DE",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 153.04830613574572,
+      "median": 0.0,
+      "positive_days": 8
+    },
+    {
+      "market": "DE",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 69.25418413728458,
+      "median": 24.580891436609818,
+      "positive_days": 18
+    },
+    {
+      "market": "ES",
+      "technology": "mixed_50_50",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 233.87515344063507,
+      "median": 250.66951351160606,
+      "positive_days": 25
+    },
+    {
+      "market": "ES",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 236.64488117623952,
+      "median": 234.92120221332152,
+      "positive_days": 24
+    },
+    {
+      "market": "ES",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 211.1790142914901,
+      "median": 224.8872022133255,
+      "positive_days": 21
+    },
+    {
+      "market": "ES",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 0.0,
+      "median": 0.0,
+      "positive_days": 0
+    },
+    {
+      "market": "ES",
+      "technology": "mixed_50_50",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 24.65682543266686,
+      "median": 3.9941827839993493,
+      "positive_days": 16
+    },
+    {
+      "market": "ES",
+      "technology": "solar",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 233.8751534406346,
+      "median": 250.66951351160608,
+      "positive_days": 25
+    },
+    {
+      "market": "ES",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 212.54778527683985,
+      "median": 198.5502745693293,
+      "positive_days": 19
+    },
+    {
+      "market": "ES",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 212.2469281339826,
+      "median": 198.5502745693293,
+      "positive_days": 19
+    },
+    {
+      "market": "ES",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 0.30085714285710957,
+      "median": 0.0,
+      "positive_days": 1
+    },
+    {
+      "market": "ES",
+      "technology": "solar",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 0.0,
+      "median": 0.0,
+      "positive_days": 0
+    },
+    {
+      "market": "ES",
+      "technology": "standalone",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 233.87515344063488,
+      "median": 250.66951351160583,
+      "positive_days": 25
+    },
+    {
+      "market": "ES",
+      "technology": "wind",
+      "charging": "grid_enabled",
+      "relax": "energy",
+      "mean": 230.7317311384827,
+      "median": 238.43151351160853,
+      "positive_days": 25
+    },
+    {
+      "market": "ES",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "all",
+      "mean": 249.33930979059434,
+      "median": 239.20016366220443,
+      "positive_days": 26
+    },
+    {
+      "market": "ES",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "energy",
+      "mean": 207.94957153311148,
+      "median": 215.3065795616567,
+      "positive_days": 23
+    },
+    {
+      "market": "ES",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "line",
+      "mean": 14.336995260983842,
+      "median": 0.0,
+      "positive_days": 6
+    },
+    {
+      "market": "ES",
+      "technology": "wind",
+      "charging": "renewable_only",
+      "relax": "power",
+      "mean": 21.535465769347088,
+      "median": 0.6749999999992724,
+      "positive_days": 14
+    }
+  ],
+  "recovery": [
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 1,
+      "import_limit": 0.0,
+      "recovered": 0.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 1,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 1,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 2,
+      "import_limit": 0.0,
+      "recovered": 0.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 2,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 2,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 4,
+      "import_limit": 0.0,
+      "recovered": 0.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 4,
+      "import_limit": 2.9000000000000004,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.0,
+      "deadline": 4,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 1,
+      "import_limit": 0.0,
+      "recovered": 0.5340136054421769
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 1,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.7097505668934241
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 1,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 2,
+      "import_limit": 0.0,
+      "recovered": 0.7596371882086168
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 2,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.9365079365079365
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 2,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 4,
+      "import_limit": 0.0,
+      "recovered": 0.88718820861678
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 4,
+      "import_limit": 2.9000000000000004,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 0.25,
+      "deadline": 4,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 1,
+      "import_limit": 0.0,
+      "recovered": 0.8650793650793651
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 1,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.9041950113378685
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 1,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 2,
+      "import_limit": 0.0,
+      "recovered": 0.9172335600907029
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 2,
+      "import_limit": 2.9000000000000004,
+      "recovered": 0.9614512471655329
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 2,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 4,
+      "import_limit": 0.0,
+      "recovered": 0.9597505668934241
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 4,
+      "import_limit": 2.9000000000000004,
+      "recovered": 1.0
+    },
+    {
+      "renewable_multiplier": 1.0,
+      "deadline": 4,
+      "import_limit": 29.0,
+      "recovered": 1.0
+    }
+  ],
+  "thermal": [
+    {
+      "variable_cost": 20.0,
+      "mean": 20.978392857142858,
+      "median": 0.0,
+      "<lambda_0>": 0.1488095238095238
+    },
+    {
+      "variable_cost": 50.0,
+      "mean": 55.008166666666675,
+      "median": 0.0,
+      "<lambda_0>": 0.2619047619047619
+    },
+    {
+      "variable_cost": 100.0,
+      "mean": 184.69892857142858,
+      "median": 101.73200000000001,
+      "<lambda_0>": 0.6726190476190477
+    },
+    {
+      "variable_cost": 200.0,
+      "mean": 727.6251904761905,
+      "median": 681.7320000000001,
+      "<lambda_0>": 0.9940476190476191
+    }
+  ],
+  "priority": [
+    {
+      "dispatch_fraction": 0.2,
+      "conflicts": 0,
+      "shortfall": 0.0,
+      "solar_gain": 0.0
+    },
+    {
+      "dispatch_fraction": 0.5,
+      "conflicts": 4,
+      "shortfall": 0.00744047619047619,
+      "solar_gain": 0.31737351190476193
+    },
+    {
+      "dispatch_fraction": 0.8,
+      "conflicts": 226,
+      "shortfall": 6.020461309523809,
+      "solar_gain": 155.21958333333333
+    },
+    {
+      "dispatch_fraction": 1.0,
+      "conflicts": 447,
+      "shortfall": 17.511160714285715,
+      "solar_gain": 574.0739769345239
+    }
+  ],
+  "same_cohort": [
+    {
+      "rule": "C0",
+      "rate": 0,
+      "n": 202,
+      "baseline": 179.8217145849321,
+      "at_rate": 179.8217145849321
+    },
+    {
+      "rule": "C0",
+      "rate": 5,
+      "n": 173,
+      "baseline": 204.85030544862286,
+      "at_rate": 204.85030544862286
+    },
+    {
+      "rule": "C0",
+      "rate": 10,
+      "n": 150,
+      "baseline": 228.83514067191223,
+      "at_rate": 228.83514067191223
+    },
+    {
+      "rule": "C0",
+      "rate": 25,
+      "n": 90,
+      "baseline": 323.78614859303656,
+      "at_rate": 323.78614859303656
+    },
+    {
+      "rule": "C0",
+      "rate": 50,
+      "n": 26,
+      "baseline": 574.4937036278893,
+      "at_rate": 574.4937036278893
+    },
+    {
+      "rule": "C0",
+      "rate": 100,
+      "n": 6,
+      "baseline": 1263.8135244140617,
+      "at_rate": 1263.8135244140617
+    },
+    {
+      "rule": "C0",
+      "rate": 400,
+      "n": 3,
+      "baseline": 1811.2923992865383,
+      "at_rate": 1811.2923992865383
+    },
+    {
+      "rule": "C0",
+      "rate": 1600,
+      "n": 0,
+      "baseline": null,
+      "at_rate": null
+    },
+    {
+      "rule": "C1",
+      "rate": 0,
+      "n": 203,
+      "baseline": 182.25047738093647,
+      "at_rate": 182.25047738093647
+    },
+    {
+      "rule": "C1",
+      "rate": 5,
+      "n": 175,
+      "baseline": 205.71279887268386,
+      "at_rate": 205.86606734951098
+    },
+    {
+      "rule": "C1",
+      "rate": 10,
+      "n": 151,
+      "baseline": 228.84891969100872,
+      "at_rate": 229.362930525837
+    },
+    {
+      "rule": "C1",
+      "rate": 25,
+      "n": 86,
+      "baseline": 327.40111591175327,
+      "at_rate": 328.90988314415154
+    },
+    {
+      "rule": "C1",
+      "rate": 50,
+      "n": 23,
+      "baseline": 587.9994526866913,
+      "at_rate": 590.6342016176917
+    },
+    {
+      "rule": "C1",
+      "rate": 100,
+      "n": 5,
+      "baseline": 1438.6347388968736,
+      "at_rate": 1438.6347388968736
+    },
+    {
+      "rule": "C1",
+      "rate": 400,
+      "n": 3,
+      "baseline": 1811.2923992865383,
+      "at_rate": 1811.2923992865383
+    },
+    {
+      "rule": "C1",
+      "rate": 1600,
+      "n": 0,
+      "baseline": null,
+      "at_rate": null
+    }
+  ]
+}
