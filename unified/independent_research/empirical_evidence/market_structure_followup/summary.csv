@@ -1,0 +1,31 @@
+metric,value,unit
+ercot_records,122040,records
+ercot_complete_hours,8136,hours
+ercot_dates,339,days
+ercot_five_hub_spread_median,9.98,USD/MWh
+ercot_five_hub_spread_p95,38.1725,USD/MWh
+ercot_five_hub_spread_max,470,USD/MWh
+ercot_spread_gt10,0.49938544739429697,fraction
+ercot_opposite_price_sign,0.1161504424778761,fraction
+ercot_full_24h_days,337,days
+ercot_pilot_hub_spread_max,35.97,USD/MWh
+ercot_west_one_cycle_full,48.306,USD
+ercot_west_one_cycle_pilot,33.60,USD
+caiso_market_rows,173592,rows
+caiso_bid_rows,225225,rows
+caiso_lesr_match_hours,2123,hours
+caiso_hybd_match_hours,1386,hours
+caiso_lesr_da_rt_mean_abs,350.75666882556135,MW
+caiso_lesr_da_rt_p95_abs,892.1786166666668,MW
+caiso_lesr_opposite_sign,0.14272256241168157,fraction
+caiso_hybd_da_rt_mean_abs,78.99830495430496,MW
+caiso_hybd_opposite_sign,0.02886002886002886,fraction
+caiso_common_lesr_mean_abs,347.14564634439637,MW
+caiso_common_lesr_opposite_sign,0.1479076479076479,fraction
+caiso_rtpd_lesr_both_directions,0.9993028119916337,fraction
+caiso_rtpd_lesr_up_mean,563.7269036718567,MW
+caiso_rtpd_lesr_down_mean,557.2777263537067,MW
+caiso_lesr_ifm_discharge_bid_le0,0.00396,fraction rounded
+caiso_hybd_ifm_discharge_bid_le0,0.32391,fraction rounded
+caiso_lesr_rtpd_discharge_bid_le0,0.00516,fraction rounded
+caiso_hybd_rtpd_discharge_bid_le0,0.28902,fraction rounded
