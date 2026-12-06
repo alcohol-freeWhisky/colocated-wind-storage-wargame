@@ -1,0 +1,12 @@
+line40 60
+base 60
+line80 60
+reserve10 60
+reserve30 60
+battery_half 60
+battery_1.5 60
+wear5 60
+wear20 60
+heterogeneous_rights 60
+DA_price_oracle_wind 60
+continuous [{'segment': 'Mar1-8', 'mech': 'SO', 'days': 8.0, 'J': np.float64(428198.16441226634), 'relax_gain': np.float64(5309.555273674952)}, {'segment': 'Mar1-8', 'mech': 'C0', 'days': 8.0, 'J': np.float64(423168.6272843506), 'relax_gain': np.float64(5038.063765706553)}, {'segment': 'Mar10-Apr30', 'mech': 'SO', 'days': 52.0, 'J': np.float64(3085952.5251383726), 'relax_gain': np.float64(33276.211906739045)}, {'segment': 'Mar10-Apr30', 'mech': 'C0', 'days': 52.0, 'J': np.float64(3047329.477622265), 'relax_gain': np.float64(33359.92755290028)}]

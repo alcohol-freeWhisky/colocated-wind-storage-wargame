@@ -1,0 +1,6 @@
+1 planned grid_n 2482 grid_best 151.25 continuous_L/U 152.640557 152.66488
+1 actual grid_n 2482 grid_best 151.25 continuous_L/U 152.640557 152.66488
+1 relaxed grid_n 2626 grid_best 151.25 continuous_L/U 152.640557 152.66488
+2 planned grid_n 2482 grid_best 163.5 continuous_L/U 164.596999 164.597221
+2 actual grid_n 2604 grid_best 163.5 continuous_L/U 164.596999 164.597221
+2 relaxed grid_n 2626 grid_best 163.5 continuous_L/U 164.596999 164.597221
