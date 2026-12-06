@@ -1,0 +1,61 @@
+{
+  "fleet_source": {
+    "repo": "kwwaleszczynski-del/nem-battery-behaviour",
+    "commit": "87159d76237b3c96dd163a33024ae6678dafadb9",
+    "fleet_blob": "16bed9d48618456bc7e22afff6944fdc30eef922",
+    "daily_blob": "b719ec1c490cbfc45a7a114ebb02bb1ce0f31c40",
+    "fleet_units": 40,
+    "duration_h_range": [
+      0.4067,
+      10.72
+    ],
+    "median_duration_h": 2,
+    "median_fcas_share": 0.048425,
+    "median_observed_throughput_ratio": 0.82575,
+    "selected_daily_rows": 2190,
+    "selected_daily_units": [
+      "WTAHB1",
+      "ERB01",
+      "VBB1",
+      "TARBESS1",
+      "TIB1",
+      "HPR1"
+    ],
+    "selected_daily_rows_valid_share_ge_99pct_and_288_intervals": 2190
+  },
+  "soc_source": {
+    "repo": "kwwaleszczynski-del/bess-soc-soh-degradation",
+    "commit": "03e8603ffb7c127fe65ffb02343a82714547f5db",
+    "validation_blob": "98cb38c847d8310c4731057718315495ae654973",
+    "daily_anchor_registered_rmse_pp": [
+      8.968,
+      5.016
+    ],
+    "daily_anchor_calibrated_rmse_pp": [
+      3.766,
+      2.732
+    ],
+    "calibrated_end_day_p95_pp": [
+      8.354,
+      7.306
+    ],
+    "calibrated_open_loop_aemo_rmse_pp": [
+      99.36,
+      77.87
+    ]
+  },
+  "zero_false_positive_95pct_independent_negative_samples": {
+    "0.01": 299,
+    "0.005": 598,
+    "0.001": 2995,
+    "0.0001": 29956
+  },
+  "vista_static": {
+    "reported_headroom_mwh": 34,
+    "actual_headroom_mwh": 18,
+    "actual_down_capacity_mw": 21.176470588235293,
+    "shortfall_mw": 18.823529411764707,
+    "assumptions": "one hour, no baseline dispatch, no repositioning, 85% charging efficiency; not actual delivery shortfall"
+  },
+  "arlington_usd_per_affected_interval": 99.53689700130379
+}
