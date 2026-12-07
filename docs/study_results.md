@@ -6,7 +6,7 @@ Five owners sell electricity at the same hourly price and share a 156.95 MW conn
 |---|---|---|
 | 1. Who schedules the batteries? | One fleet planner and five self-interested owners with full information | Original 60-day simulation |
 | 2. What must each owner know? | Same five-owner game with zero assumed rival exports, aggregate rival requests, or individual rival plans | Original 60-day simulation; the full-information case also serves question 1 |
-| 3. Does updating beliefs matter? | Frozen and updated beliefs under the same controller; compare commands of both the focal owner and its peers | 20-day matched runs; fixed and switched policies check whether the inferred rule is recognizable |
+| 3. Does updating beliefs matter? | Frozen and updated beliefs under the same controller; compare commands of both the focal owner and its peers | 20 days under the original fee and best-response solver; fixed and switched policies give separate recognition diagnostics |
 | 4. Can a deviation pay, whom does it affect, and what can the monitor verify? | Compliant five-owner game paired with one owner's reserve-floor relaxation or optional one-hour wind shutdown | 20-day matched runs, same price and wind records as question 3 |
 
 ## 1. Centralized and decentralized operation
@@ -48,17 +48,16 @@ Full acceptance gives $Q_{-i,t}\le K-q_{it}$; a zero own request supplies no suc
 
 ANCHOR_WIND2 uses its own wind, SOC, prices and metering history to weight two rival price-response rules. The rules give different charge and discharge schedules and therefore different SOC and request paths. Each hour the owner selects a battery command using the weighted request forecast. After settlement it can update the weights and plan again. The control arm uses the same two paths and optimizer with weights fixed at 50/50. The four peers have the same decision rules across each pair.
 
-This branch uses accepted-export revenue less degradation with zero overflow fee in both arms. The experiment isolates updating within that incentive setting. The $1,342.68 information contrast in question 2 measures a different payoff, different observations and a different sample.
+The main learning run retains the original equal overflow fee, wind and price foresight, continuous battery choices, pro-rata settlement and terminal condition from section 2. Five owners now plan simultaneously against forecasts instead of receiving current rival plans during best-response sweeps. Each solves the original owner LP once per hour. All four peers update in every run. Only WIND2's forecast treatment changes.
 
-| Actual peer behavior | Focal gain from updating ($/day) | Focal command changes in 480 hours |
-|---|---:|---:|
-| Fixed threshold policies | +3.01 | 2 |
-| Largest rival switches threshold policy at noon | +4.02 | 3 |
-| All peers update and replan | +2.78 | 7 |
+| WIND2 forecast treatment | Economic comparison against updating |
+|---|---|
+| Two rival-rule templates, weights held at 50/50 | Measures the value of changing beliefs after settlement |
+| Last inferred aggregate rival request, held constant across the remaining hours | Measures the value of the complete two-template predictor relative to a simple forecast |
 
-In the switch test the posterior reached 75% for the second rule after noon on 8 of 20 days. Two days already crossed that threshold going into noon. With fixed opponents it exceeded the same threshold for 2.4 hours/day. The owner's settlement identifies aggregate congestion more readily than the identity or SOC of the rival causing it.
+Updating the two weights changed WIND2's planned charge, discharge or curtailment in **15 of 480 hours** compared with freezing the weights. None of the four peers changed those planned controls across **1,920 peer-hours**. WIND2's realized net settlement changed by **−$2.85/day**, with a day-paired bootstrap interval of **−$23.89 to +$14.42**. Peer settlement changed by +$20.43/day even though their controls stayed the same: realized allocations and fees depend on the joint request. Against persistence, the complete two-template method earned WIND2 **$1,777.53/day less** (interval −$2,968.12 to −$762.14). That comparison changes the entire forecast. Only the frozen-weight pair isolates updating. [Original-payoff paired results](../results/matched_beliefs/paired_summary.csv)
 
-In the all-adaptive game the focal owner changed **7** commands and the other four changed **0 of 1,920** commands relative to freezing the focal belief. The focal profit interval was **−$0.09 to +$7.99/day** by paired day bootstrap. The code permits feedback in both directions. These runs show a few changes by the focal owner and no downstream change in peer command choices. Updating selects between specified behavior models; it does not discover arbitrary new policies or train the controller during evaluation. [Hourly owner and peer decisions](../results/opponent_updates/observers.csv) · [Paired results](../results/opponent_updates/paired_summary.csv)
+For a recognition check under the same fee and focal LP, one scripted rival switches from A to B at noon. WIND2's posterior reaches 75% for B after noon on 8/20 switch days, versus 5/20 matched fixed-A days. Two switch days were already above the threshold going into noon. The fixed-A control averages 2.70 above-threshold hours/day. These records show limited separation of a known switch from a false alarm. In the all-adaptive game the real peer controllers can depart from both templates. Beliefs reset daily; this experiment measures intraday updating of two specified rules. [Matched switch diagnostics](../results/matched_beliefs/recognition.csv)
 
 ## 4. Which deviations pay, and what can the monitor verify?
 
@@ -74,9 +73,16 @@ First give WIND2 just one additional option. Then evaluate its **own** opening i
 
 **Reserve.** Removing the floor improved WIND2's opening best response by $145.02/day on average against fixed rivals. In rolling settlement the four peers' individual average changes were −$25.63, −$45.82, −$34.26 and −$27.32/day (WIND1, 3, 4 and 5). Their combined loss has a paired interval from −$312.79 to +$27.85/day. The fleet produced more energy margin but paid more congestion fees. Reserve shortfall occurred on 19/20 days; 22 of the 28 shortfall episodes began at a high price. Accurate SOC telemetry and the contract identify each deficient hour directly through $[s^{req}_{i,t+1}-s_{i,t+1}]_+$. This measures unavailable reserve energy; an actual reserve call and its cost were outside the experiment.
 
-**Wind outage.** With fixed rival plans, voluntarily shutting off the wind unit duplicates an existing feasible action: curtail all wind and stop charging for that hour. None of 480 candidate hours improved the opening best response. A public, binding commitment can change peer schedules. It was selected on **one day**, April 21. In the selected run WIND2 gained $481.58 at settlement, its four peers together gained $2,774.63 and fleet energy margin fell $46.22. Restarting the opening games from the compliant profile changed the preferred outage hour from 10 to 23. The specific hour and resulting profit depend on the selected equilibrium. This experiment models wind shutdown with the battery still online and no exemption from reserve obligations.
+**Wind outage.** With fixed rival plans, voluntarily shutting off the wind unit duplicates an existing feasible action: curtail all wind and stop charging for that hour. None of 480 candidate hours improved the opening best response. A public, binding commitment can change peer schedules. It was selected on **one day**, April 21. In the default initialization, hour 10 was selected. WIND2 gained $481.58 at settlement, its four peers together gained $2,774.63 and fleet energy margin fell $46.22. Restarting the opening games from the compliant profile changed the preferred outage hour from 10 to 23. The specific hour and resulting profit depend on the selected equilibrium. This experiment models wind shutdown with the battery still online and no exemption from reserve obligations.
 
-A monitor can verify that wind output fell. A genuine equipment failure producing the same shutdown schedule, telemetry and settlement would look identical in these market records. Timing and profit alone cannot establish a false claim or intent. Equipment trip records and independent operating records would be needed to investigate cause. [Paired settlements](../results/strategic_violations/paired_summary.csv) · [Opening outage choices](../results/strategic_violations/outage_options.csv)
+### What the monitor can verify
+
+| Monitor's record | Matched control | Result |
+|---|---|---|
+| Metered post-interval SOC and awarded reserve | 480 compliant owner-hours and 480 hours with the floor relaxed | 0 compliant flags and 141 shortfall flags. One of the 20 relaxed days stayed above the floor all day. |
+| Wind generation, grid export and battery records | On April 21 replace strategic wind shutdown with physical wind unavailability at the same hour; both schedules are known at opening | At both tested event hours the two causes gave zero focal wind generation. For hour 23 the whole-day accepted-export traces differed by at most 0.00043 MW across all farms. For hour 10 the chosen operating profiles differed by up to 36.28 MW. |
+
+The SOC flag uses only the contractual floor and metered energy. It detects realized shortfalls under accurate telemetry. The other 339 relaxed-arm hours met the floor within tolerance. For wind, the hour-23 rerun increased WIND2's settlement by $561.87 relative to compliance **under either cause**, including the genuine-fault control. Neither profit nor zero output establishes intent. The hour-10 difference shows how the solver-selected schedules can vary even when the event-hour wind production agrees. The comparison is conditional on the same advance notice; it does not model a surprise trip. Fault attribution requires independent equipment or operating records. [Monitor records and matched settlements](../results/monitor_records/) · [Opening outage choices](../results/strategic_violations/outage_options.csv)
 
 ## Evidence retained outside the main comparisons
 

@@ -2,7 +2,11 @@
 
 Both studies use the same five Anchor wind farms and the same 20 retrospective operating days, April 11–30, 2025. ANCHOR_WIND2 is the focal owner. Each comparison changes one decision rule within a study. Dollar differences across the two studies combine different market incentives.
 
-## 1. Does learning about opponents change dispatch?
+## 1. Opponent recognition and the original-payoff rerun
+
+Script 16 reuses the two hypotheses and the private censored observation from script 13, and replaces the zero-fee controller with the original equal-share AgentLP, realizations and fees. Five owners replan each hour and the focal treatment alone varies. With the original incentives, update minus frozen is −$2.85/day for WIND2 and changes 15 focal dispatches and zero peer dispatches. Update minus persistence is −$1,777.53/day. [Daily estimates and intervals](../results/matched_beliefs/paired_summary.csv)
+
+### Earlier zero-fee experiment
 
 Script 13 uses the direct battery controller, wind-only charging, terminal return, proportional acceptance and actual export revenue less discharge degradation. The controller sees its own wind and SOC, prices and its own previous requests and settlements. For positive requested export, a cut reveals the other owners' total requests. Full acceptance gives an upper bound. Neither observation identifies four separate owners.
 
@@ -67,12 +71,12 @@ Mean change from compliance, dollars per operating day. The first three monetary
 
 **Reserve.** The focal opening best-response gain averaged $145.02/day with rival plans fixed. After rolling responses and settlement its mean gain was $90.11/day (day-paired 95% interval $2.31 to $186.82). The four individual mean net changes were −$25.63, −$45.82, −$34.26 and −$27.32 for WIND1, WIND3, WIND4 and WIND5. The $133.03 combined peer loss has interval [−312.79, 27.85]. Total energy margin increased by $72.94/day; total congestion fees increased by $115.86/day. The floor was breached on 19 days, for 141 hours in total and 40.06 MWh-hours of deficit per day. Of 28 deficit onsets, 22 occurred at or above the training upper-quartile price of $34.285/MWh. Deficits can persist into later, lower-price hours.
 
-**Outage.** None of the 480 shutdowns improved the exact unilateral opening objective against fixed rival plans. Allowing a public commitment changed the selected opening profile on April 21. Committing to hour 10 at $6.84/MWh gave a planned gain of $228.84 with responding peers and a planned loss of $46.23 against fixed peers. On that date focal net settlement increased $481.58, four peers together gained $2,774.63, and aggregate energy margin fell $46.22. Restarting the April 21 opening games from the compliant profile moves the preferred hour from 10 to 23. Hour 10 then gives a planned loss of $46.19 and hour 23 gives a planned gain of $84.14. The $481.58 realized gain applies to the original hour-10 selection. The other 19 days selected continued operation. Requiring an outage every day changes the frequency, private incentive and external effects. Those stress losses cannot be attributed to a freely choosing owner.
+**Outage.** None of the 480 shutdowns improved the exact unilateral opening objective against fixed rival plans. Allowing a public commitment changed the selected opening profile on April 21. Committing to hour 10 at $6.84/MWh gave a planned gain of $228.84 with responding peers and a planned loss of $46.23 against fixed peers. On that date focal net settlement increased $481.58, four peers together gained $2,774.63, and aggregate energy margin fell $46.22. Restarting the April 21 opening games from the compliant profile moves the preferred hour from 10 to 23. Hour 10 then gives a planned loss of $46.19 and hour 23 gives a planned gain of $84.14. The $481.58 realized gain applies to the original hour-10 selection. Script 17 settles the alternative hour-23 schedule: WIND2 gains $561.87 versus compliance, and a matched physical wind fault also gains $561.87. The other 19 days selected continued operation. Requiring an outage every day changes the frequency, private incentive and external effects. Those stress losses cannot be attributed to a freely choosing owner.
 
 ### What a monitor can establish
 
 1. For each metered post-interval SOC, compute $v_t=\max(0,6.215782-s_{t+1})$ MWh using the unrounded floor. Flag when $v_t>10^{-6}E_i$. With accurate telemetry and known commitment, the measurement establishes a reserve shortfall. The record cannot reveal whether the software constraint was removed on a day when it never binds.
-2. For a reported wind shutdown, record the declaration, realized wind output, battery discharge, market price and peer response. A genuine fault with the same public schedule, battery availability and settlement gives the same market observations as the strategic shutdown modeled here. Telemetry can establish the loss of wind output even when the battery still exports. Confirming cause requires independent trip or equipment records. An intentional physical trip may also require evidence about the operator's actions. The historical data contain no matched fault-cause labels for estimating detection accuracy.
+2. For a reported wind shutdown, record the declaration, realized wind output, battery discharge, market price and peer response. Script 17 pairs the event with physical wind unavailability at the same announced time and re-solves both rolling games. Both causes give zero event-hour wind generation. Hour 23 produces nearly identical accepted-export trajectories (maximum difference 0.00043 MW); hour 10 produces different selected profiles (36.28 MW maximum difference). Telemetry can establish the loss of wind output even when the battery still exports. Confirming cause requires independent trip or equipment records. An intentional physical trip may also require evidence about the operator's actions. The historical data contain no matched fault-cause labels for estimating detection accuracy.
 
 ## 3. Which prior experiments answer which questions?
 
@@ -105,6 +109,8 @@ From the repository root:
 PYTHONPATH=code python code/scripts/13_opponent_updates.py
 PYTHONPATH=code python code/scripts/14_strategic_violations.py
 python code/scripts/15_audit_experiments.py
+PYTHONPATH=code python code/scripts/16_matched_belief_game.py
+PYTHONPATH=code python code/scripts/17_monitor_records.py
 PYTHONPATH=code python -m pytest -q
 ```
 

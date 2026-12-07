@@ -81,3 +81,18 @@ def test_oracle_rollout_matches_executed_reference_when_candidate_is_reference()
     np.testing.assert_allclose(score,expected)
     np.testing.assert_allclose(sum(r['J'] for r in own),
         sum(day.price[r['hour']]*r['q']-p.deg*r['d'] for r in own))
+
+
+def test_opponent_templates_and_meter_update_use_only_private_evidence():
+    from wargame.learning.opponent import paths, update
+    _, p = setup()
+    day = Day('test', np.ones((5,24))*8, np.linspace(-10,100,24))
+    hidden_change = day.W.copy()
+    hidden_change[1:] = 0
+    thresholds = [[0, 30], [-5, 60]]
+    np.testing.assert_allclose(paths(day,p,0,thresholds),
+        paths(Day(day.date,hidden_change,day.price),p,0,thresholds))
+    candidates = np.array([5.,15.])
+    assert update(.5,candidates,0,0,10,1) == .5
+    assert update(.5,candidates,5,2.5,10,1) > .99
+    assert update(.5,candidates,5,5,10,1) < .01
