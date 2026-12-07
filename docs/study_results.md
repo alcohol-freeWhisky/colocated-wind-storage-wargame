@@ -1,89 +1,87 @@
-# Five wind farms on one connection
+# Model and results
 
-Five owners sell electricity at the same hourly price and share a 156.95 MW connection. Each controls its own wind and battery. When total requested export exceeds the line rating, each positive exporter receives the same fraction of its request. This gives the project four questions. How much does joint scheduling improve fleet earnings? How much rival information does an individual owner need? Can an owner infer enough from its own settlements to change its decisions? What happens when an owner gains an additional operating strategy that may violate an obligation?
+Five Anchor wind farms sell energy at the ERCOT West Hub real-time price. Each controls its own battery. The first two comparisons use 60 complete operating days from March 1 through April 30, 2025. The learning and compliance experiments use April 11–30 from the same sample. WIND2 is the focal owner throughout those 20-day comparisons.
 
-| Question | Minimum comparison | Evidence |
-|---|---|---|
-| 1. Who schedules the batteries? | One fleet planner and five self-interested owners with full information | Original 60-day simulation |
-| 2. What must each owner know? | Same five-owner game with zero assumed rival exports, aggregate rival requests, or individual rival plans | Original 60-day simulation; the full-information case also serves question 1 |
-| 3. Does updating beliefs matter? | Frozen and updated beliefs under the same controller; compare commands of both the focal owner and its peers | 20 days under the original fee and best-response solver; fixed and switched policies give separate recognition diagnostics |
-| 4. Can a deviation pay, whom does it affect, and what can the monitor verify? | Compliant five-owner game paired with one owner's reserve-floor relaxation or optional one-hour wind shutdown | 20-day matched runs, same price and wind records as question 3 |
+## Operating model
 
-## 1. Centralized and decentralized operation
-
-Let $q_{it}$ denote requested export, $\widetilde q_{it}$ accepted export and $\widetilde d_{it}$ realized discharge. The common measure of operating value is
+For owner $i$ in hour $t$, available wind $W_{it}$ can be exported, curtailed ($r_{it}$), or used to charge the battery ($c_{it}$). Discharge $d_{it}$ increases the export request $q_{it}$. With one-hour intervals,
 
 $$
-J^{energy}=\sum_{i,t}(\pi_t\widetilde q_{it}-c_i^{deg}\widetilde d_{it})\Delta t.
+q_{it}=W_{it}-r_{it}-c_{it}+d_{it},\qquad
+s_{i,t+1}=s_{it}+\eta_c c_{it}-d_{it}/\eta_d.
 $$
 
-The planner jointly schedules the five batteries and enforces the line limit in its plan. In the decentralized game each owner chooses a best response; the physical controller enforces the limit at delivery. Use the original equal-share cell throughout questions 1, 2 and 4. Each owner in that cell pays one fifth of the designed $100/MWh fee on attempted overflow. Wind and prices have perfect foresight in both scheduling comparisons. Full information for decentralized owners still leaves five distinct payoff objectives.
-
-| Original cell | Mean fleet operating value ($/day) | Attempted overflow (MWh/day) |
-|---|---:|---:|
-| Central planner, C_P | 61,950.65 | 0.00 |
-| Five owners, D_P_EQ_FULL | 61,357.58 | 154.09 |
-
-Joint scheduling gained **$593.07/day** over this decentralized arrangement. Both obeyed the physical limit at delivery. The earlier reported **$149.47/day** gap used injection-weighted fees. Its decentralized comparator was D_P_INJ_FULL. [Original cell results](../results/tables/design_matrix_summary.csv)
-
-## 2. How much opponent information is valuable?
-
-Hold decentralized control, equal fees, foresight and operating days fixed. The original solver calls each owner's best response with the other owners' aggregate request path. FULL constructs it from individual plans; PRICE supplies the aggregates directly; NONE substitutes zeros.
-
-| Information at the time of planning | Mean fleet operating value ($/day) | Attempted overflow (MWh/day) |
-|---|---:|---:|
-| Zero assumed rival exports | 60,014.90 | 460.14 |
-| Aggregate rival requests | 61,357.58 | 154.09 |
-| Individual plans available | 61,357.58 | 154.09 |
-
-Access to the aggregate path gained **$1,342.68/day** relative to the zero-rival assumption. The extra owner identities added **$0** because the payoff uses the sum. This answers the full-information question for the original stage game. It also gives learning a specific target: future aggregate requests. Past settlements give only partial observations. With line capacity $K$ and positive own request, a proportional cut reveals
+Charging uses wind only: $0\le c_{it}+r_{it}\le W_{it}$. Charge and discharge each have power limit $P_i$, physical SOC lies in $[0,E_i]$, and closing SOC must reach the initial level. The realization step removes simultaneous charging and discharging. Define $Q_t=\sum_i q_{it}$ and attempted overflow $V_t=[Q_t-K]_+$. For $Q_t>0$ the accepted export is
 
 $$
-Q_{-i,t}=Kq_{it}/\widetilde q_{it}-q_{it}.
+\widetilde q_{it}=q_{it}\min(1,K/Q_t).
 $$
 
-Full acceptance gives $Q_{-i,t}\le K-q_{it}$; a zero own request supplies no such bound. These observations arrive after dispatch. [Original best-response inputs](../code/wargame/solvers/game.py) · [Original cell results](../results/tables/design_matrix_summary.csv)
+At zero total request all exports are zero. The controller cuts wind first, then discharge if the battery can retain the energy. Let $\widetilde d_{it}$ denote realized discharge. Each owner's planned objective, realized operating margin and realized net settlement are
 
-## 3. Does learning a rival's behavior change anyone's decision?
+$$
+U_i=\sum_t\left[\pi_t q_{it}-10d_{it}-100V_t/5-0.001(c_{it}+d_{it}+r_{it})\right],
+$$
 
-ANCHOR_WIND2 uses its own wind, SOC, prices and metering history to weight two rival price-response rules. The rules give different charge and discharge schedules and therefore different SOC and request paths. Each hour the owner selects a battery command using the weighted request forecast. After settlement it can update the weights and plan again. The control arm uses the same two paths and optimizer with weights fixed at 50/50. The four peers have the same decision rules across each pair.
+$$
+J_i=\sum_t(\pi_t\widetilde q_{it}-10\widetilde d_{it}),\qquad
+J_i^{net}=J_i-\sum_t100V_t/5.
+$$
 
-The main learning run retains the original equal overflow fee, wind and price foresight, continuous battery choices, pro-rata settlement and terminal condition from section 2. Five owners now plan simultaneously against forecasts instead of receiving current rival plans during best-response sweeps. Each solves the original owner LP once per hour. All four peers update in every run. Only WIND2's forecast treatment changes.
+The centralized planner enforces $Q_t\le K$ in its plan. Decentralized owners replan hourly and split the modeled overflow fee equally. All four comparisons use perfect foresight of the owner's wind and market prices.
 
-| WIND2 forecast treatment | Economic comparison against updating |
+| Input | Source or setting |
 |---|---|
-| Two rival-rule templates, weights held at 50/50 | Measures the value of changing beliefs after settlement |
-| Last inferred aggregate rival request, held constant across the remaining hours | Measures the value of the complete two-template predictor relative to a simple forecast |
+| Hourly prices and wind | ERCOT West Hub real-time prices and hourly mean SCED high sustained limits |
+| Nameplate proxy $N_i$ | Resource-specific 99.5th percentile of high sustained limit |
+| Battery sizing | $P_i=0.29N_i$, $E_i=1.5P_i$; calibrated to co-located Anchor storage |
+| Battery operation | 50% initial SOC; $\eta_c=\eta_d=0.922$; degradation $10/MWh discharged |
+| Connection and fee | $K=0.6\sum_i N_i=156.95$ MW; $100/MWh of attempted overflow |
+| Game solver | Sequential best responses, damping 0.5, maximum unilateral improvement $1/day at convergence |
 
-Updating the two weights changed WIND2's planned charge, discharge or curtailment in **15 of 480 hours** compared with freezing the weights. None of the four peers changed those planned controls across **1,920 peer-hours**. WIND2's realized net settlement changed by **−$2.85/day**, with a day-paired bootstrap interval of **−$23.89 to +$14.42**. Peer settlement changed by +$20.43/day even though their controls stayed the same: realized allocations and fees depend on the joint request. Against persistence, the complete two-template method earned WIND2 **$1,777.53/day less** (interval −$2,968.12 to −$762.14). That comparison changes the entire forecast. Only the frozen-weight pair isolates updating. [Original-payoff paired results](../results/matched_beliefs/paired_summary.csv)
+[Configuration](../config/base.yaml) · [Physical realization](../code/wargame/solvers/realize.py)
 
-For a recognition check under the same fee and focal LP, one scripted rival switches from A to B at noon. WIND2's posterior reaches 75% for B after noon on 8/20 switch days, versus 5/20 matched fixed-A days. Two switch days were already above the threshold going into noon. The fixed-A control averages 2.70 above-threshold hours/day. These records show limited separation of a known switch from a false alarm. In the all-adaptive game the real peer controllers can depart from both templates. Beliefs reset daily; this experiment measures intraday updating of two specified rules. [Matched switch diagnostics](../results/matched_beliefs/recognition.csv)
+## 1. Centralized and decentralized dispatch
 
-## 4. Which deviations pay, and what can the monitor verify?
+| Decision maker | Fleet operating margin ($/day) | Attempted overflow (MWh/day) |
+|---|---:|---:|
+| Central planner | 61,950.65 | 0.00 |
+| Five fully informed owners | 61,357.58 | 154.09 |
 
-Return to the five-owner, equal-fee, full-information game of question 1 and switch learning off. Keep the four peers, shared line, price-taking behavior and rolling best responses. WIND2 receives a fixed 5.73 MW reserve obligation for one hour of delivery, requiring 6.22 MWh at each interval end. The matched compliant game enforces that floor. Every arm keeps the same award, discharge headroom and daily terminal return.
+Joint scheduling gained $593.07/day. Both arrangements respected the connection limit at delivery. [Daily paired results](../results/coordination_information/daily.csv)
 
-First give WIND2 just one additional option. Then evaluate its **own** opening incentive, let all owners replan, and measure each owner's **realized** settlement. Net settlement deducts allocated congestion fees from operating value. The monitor sees the resulting record after operation.
+## 2. Rival information
 
-| Additional option | Focal net change | Four peers combined | All owners, net | Fleet operating value |
+Keep decentralized ownership and settlement fixed. Mean fleet operating margin was $60,014.90/day when each owner assumed zero rival exports and $61,357.58/day with the aggregate rival request path. Providing individual plans gave the same result: the best response uses their sum. The aggregate path reduced attempted overflow from 460.14 to 154.09 MWh/day. [Cell means](../results/coordination_information/summary.csv)
+
+## 3. Learning from private settlements
+
+Owners choose simultaneously. After a proportional cut, own positive request and accepted export reveal $Q_{-i,t}=Kq_{it}/\widetilde q_{it}-q_{it}$. Full acceptance gives the upper bound $Q_{-i,t}\le K-q_{it}$. A zero request supplies no observation.
+
+Each owner approximates rival wind using its own wind capacity factor. Rule A charges at or below the March median price and discharges above the 75th percentile. Under hypothesis B the largest rival uses the 25th and 99th percentiles instead. Both forecasts propagate battery energy. Owners start each day with probability 0.5 on B. After each hour the prior for the update is $p=0.02+0.96b_t$. Posterior odds equal prior odds times $L_B/L_A$, using a Gaussian density for a revealed request and its CDF for an upper bound. The error scale is 8% of rival nameplate. Each owner solves the same dispatch problem using its probability-weighted forecast for the remaining hours.
+
+| Comparison for WIND2 | Result over 20 days |
+|---|---|
+| Update the weights vs freeze at 50/50; four peers update in both arms | 15 changed focal dispatches in 480 hours; zero changed peer dispatches in 1,920 peer-hours. Mean focal net change −$2.85/day, paired 95% interval [−$23.89, +$14.42]. |
+| Two-rule predictor vs holding the last inferred aggregate request constant | The two-rule predictor earned $1,777.53/day less. This comparison changes the forecast as well as its update. |
+| Recognize a scripted noon switch vs a fixed-policy control | The probability of B reached 75% after noon on 8/20 switch days and 5/20 fixed-policy days. |
+
+Beliefs reset daily. The recognition check has a known switch; in the dispatch comparison all five owners re-optimize and can depart from either hypothesized rule. Intervals resample paired operating days (10,000 draws, seed 6974). [Paired earnings](../results/matched_beliefs/paired_summary.csv) · [Switch records](../results/matched_beliefs/recognition.csv)
+
+## 4. Strategic violations and monitoring
+
+Learning is off. Give WIND2 a fixed upward reserve award $H=0.2P_i=5.73$ MW for one hour of delivery. Compliant operation requires $d_{it}+H\le P_i$ and post-interval SOC $s_{i,t+1}\ge H/\eta_d=6.22$ MWh. Fixed reserve payments cancel in paired comparisons. Wind, prices, the four peers, terminal SOC and fee allocation are common across arms.
+
+| Focal option vs compliance | WIND2 net | Peers' net | Fleet net | Fleet operating margin |
 |---|---:|---:|---:|---:|
-| Ignore the reserve SOC floor | +$90.11/day | −$133.03/day | −$42.91/day | +$72.94/day |
-| Shut down wind for one hour against fixed rival plans | $0 | $0 | $0 | $0 |
-| Announce a binding one-hour wind shutdown before peers plan | +$24.08/day | +$138.73/day | +$162.81/day | −$2.31/day |
+| Relax reserve SOC floor, retain discharge headroom | +$90.11 | −$133.03 | −$42.91 | +$72.94 |
+| Optional one-hour wind shutdown, fixed rival plans | $0 | $0 | $0 | $0 |
+| Public binding shutdown before peers plan | +$24.08 | +$138.73 | +$162.81 | −$2.31 |
 
-**Reserve.** Removing the floor improved WIND2's opening best response by $145.02/day on average against fixed rivals. In rolling settlement the four peers' individual average changes were −$25.63, −$45.82, −$34.26 and −$27.32/day (WIND1, 3, 4 and 5). Their combined loss has a paired interval from −$312.79 to +$27.85/day. The fleet produced more energy margin but paid more congestion fees. Reserve shortfall occurred on 19/20 days; 22 of the 28 shortfall episodes began at a high price. Accurate SOC telemetry and the contract identify each deficient hour directly through $[s^{req}_{i,t+1}-s_{i,t+1}]_+$. This measures unavailable reserve energy; an actual reserve call and its cost were outside the experiment.
+Values are mean dollars per operating day. More energy revenue can coincide with lower fleet net earnings because attempted overflow incurs a fee. The reserve arm measures unavailable reserve energy; there was no reserve deployment.
 
-**Wind outage.** With fixed rival plans, voluntarily shutting off the wind unit duplicates an existing feasible action: curtail all wind and stop charging for that hour. None of 480 candidate hours improved the opening best response. A public, binding commitment can change peer schedules. It was selected on **one day**, April 21. In the default initialization, hour 10 was selected. WIND2 gained $481.58 at settlement, its four peers together gained $2,774.63 and fleet energy margin fell $46.22. Restarting the opening games from the compliant profile changed the preferred outage hour from 10 to 23. The specific hour and resulting profit depend on the selected equilibrium. This experiment models wind shutdown with the battery still online and no exemption from reserve obligations.
+**Reserve.** Relaxation improved WIND2's opening best response by $145.02/day against fixed peers. After peers replanned, their combined net change had a paired 95% interval of [−$312.79, +$27.85]/day. The monitor compared metered closing SOC with the unrounded floor (tolerance $10^{-6}E_i$). It found 141 deficient hours on 19 relaxed days and zero on compliant days. Of 28 shortfall episodes, 22 began at or above the March upper-quartile price ($34.285/MWh). SOC alone cannot identify a removed constraint during hours when the owner meets the award. [Settlements](../results/strategic_violations/paired_summary.csv) · [Monitor counts](../results/monitor_records/reserve_interval_summary.csv)
 
-### What the monitor can verify
+**Wind shutdown.** The battery stays online. Against fixed rival plans, each shutdown was already feasible through curtailment and zero charging; none of 480 candidate hours improved the opening payoff. For a binding announcement, solve an opening game for each candidate and exercise if its planned gain exceeds $2. Only April 21 met this criterion. The default solution chose hour 10: WIND2 gained $481.58 at settlement, its peers gained $2,774.63 and fleet operating margin fell $46.22. Restarting the opening games from the compliant profile selected hour 23. [Opening choices](../results/strategic_violations/outage_options.csv)
 
-| Monitor's record | Matched control | Result |
-|---|---|---|
-| Metered post-interval SOC and awarded reserve | 480 compliant owner-hours and 480 hours with the floor relaxed | 0 compliant flags and 141 shortfall flags. One of the 20 relaxed days stayed above the floor all day. |
-| Wind generation, grid export and battery records | On April 21 replace strategic wind shutdown with physical wind unavailability at the same hour; both schedules are known at opening | At both tested event hours the two causes gave zero focal wind generation. For hour 23 the whole-day accepted-export traces differed by at most 0.00043 MW across all farms. For hour 10 the chosen operating profiles differed by up to 36.28 MW. |
-
-The SOC flag uses only the contractual floor and metered energy. It detects realized shortfalls under accurate telemetry. The other 339 relaxed-arm hours met the floor within tolerance. For wind, the hour-23 rerun increased WIND2's settlement by $561.87 relative to compliance **under either cause**, including the genuine-fault control. Neither profit nor zero output establishes intent. The hour-10 difference shows how the solver-selected schedules can vary even when the event-hour wind production agrees. The comparison is conditional on the same advance notice; it does not model a surprise trip. Fault attribution requires independent equipment or operating records. [Monitor records and matched settlements](../results/monitor_records/) · [Opening outage choices](../results/strategic_violations/outage_options.csv)
-
-## Evidence retained outside the main comparisons
-
-The forecast-error, persistence and oracle runs establish forecasting benchmarks. Particle filtering tests hidden SOC estimation. DP and DQN compare battery controllers; the trained DQN is frozen at evaluation. These results address narrower questions than the paired strategy update in section 3. The old withholding ROC injects an export reduction after dispatch; it supplies no evidence of profitable deviation, peer losses or fault attribution. A mandatory-shutdown run measures the consequences of imposing one outage daily and belongs outside the voluntary incentive comparison. Source audits, the full experiment inventory, equations and reproduction commands are in the [technical appendix](experiment_review.md).
+The monitor comparison pairs each strategic shutdown with a physical fault at the same hour, with identical advance notice. Both causes gave zero wind generation during the event. At hour 23 WIND2 gained $561.87 under either cause, and whole-day accepted exports differed by at most 0.00043 MW. At hour 10 the solver selected operating profiles that differed by up to 36.28 MW. These two simulations provide no reliable test of intent from earnings or export records alone. Establishing cause requires independent equipment or operating records. [Matched fault records](../results/monitor_records/outage_record_differences.csv)

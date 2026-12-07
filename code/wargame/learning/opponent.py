@@ -1,7 +1,40 @@
 """Price-rule hypotheses and censored aggregate-request updates."""
+from dataclasses import dataclass
+
 import numpy as np
-from scipy.special import log_ndtr, expit, logit
-from .control import direct_action
+from scipy.special import expit, log_ndtr, logit
+
+
+@dataclass
+class Day:
+    date: str
+    W: np.ndarray
+    price: np.ndarray
+
+
+@dataclass
+class Plant:
+    names: list[str]
+    N: np.ndarray
+    P: np.ndarray
+    E: np.ndarray
+    K: float
+    eta_c: float
+    eta_d: float
+    deg: float
+    eps: float
+    dt: float = 1.0
+
+
+def direct_action(W, price, soc, P, E, command, ec, ed, remaining):
+    """Positive command discharges, negative command charges; terminal-safe."""
+    c=np.minimum(np.minimum(np.maximum(-command,0)*P,W),np.maximum(E-soc,0)/ec)
+    floor=np.maximum(.5*E-ec*remaining,0)
+    c=np.maximum(c,np.maximum(floor-soc,0)/ec)
+    c=np.minimum(np.minimum(c,P),np.minimum(W,np.maximum(E-soc,0)/ec))
+    d=np.where(c>1e-10,0,np.minimum(np.maximum(command,0)*P,ed*np.maximum(soc-floor,0)))
+    r=np.where(price<0,W-c,0.)
+    return c,d,r
 
 
 def rule(price, thresholds):
