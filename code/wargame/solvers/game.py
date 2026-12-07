@@ -231,6 +231,17 @@ def solve_game(
         dtype=bool,
     )
 
+    for i, model in enumerate(models):
+        if model.operating_limits:
+            battery = episode.agents[i].battery
+            states = simulate_soc(c[i], d[i], battery, initial_soc=float(start_soc[i]))
+            profile_feasible[i] &= (np.all(states[1:] >= model.reserve_floor - 1e-8)
+                                    and np.all(d[i] <= model.discharge_cap + 1e-8))
+            outage = model.operating_limits.get("outage_from_end")
+            if outage is not None and 1 <= outage <= episode.T:
+                j = episode.T - outage
+                profile_feasible[i] &= abs(r[i,j] - episode.W[i,j]) <= 1e-8 and c[i,j] <= 1e-8
+
     history: list[dict[str, float]] = []
     max_delta = np.inf
     max_gain = np.inf

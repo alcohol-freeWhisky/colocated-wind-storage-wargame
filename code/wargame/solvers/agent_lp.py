@@ -98,6 +98,21 @@ class AgentLP:
         if self.cfg.get("battery", {}).get("terminal_soc", "return") == "return":
             constraints.append(self.soc_var[-1] >= self.terminal_min)
 
+        self.operating_limits = self.cfg.get("operating_limits", {}).get(agent.name, {})
+        if self.operating_limits:
+            self.reserve_floor = float(self.operating_limits["soc_floor"])
+            self.discharge_cap = battery.P - float(self.operating_limits["reserve_mw"])
+            constraints.extend([
+                self.soc_var[1:] >= self.reserve_floor,
+                self.d_var <= self.discharge_cap,
+            ])
+            # Hours are indexed from the end of the operating day so the
+            # same event survives each rolling-horizon replan.
+            outage = self.operating_limits.get("outage_from_end")
+            if outage is not None and 1 <= outage <= horizon:
+                j = horizon - outage
+                constraints.extend([self.r_var[j] == self.W[j], self.c_var[j] == 0])
+
         if overflow_mode == "causal":
             self.positive_q_var = cp.Variable(horizon, nonneg=True, name="positive_q")
             self.positive_total_var = cp.Variable(horizon, nonneg=True, name="positive_total")

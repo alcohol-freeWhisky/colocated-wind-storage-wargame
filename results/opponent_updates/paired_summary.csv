@@ -1,0 +1,11 @@
+regime,metric,mean,low,high
+adaptive_peers,gain_vs_frozen,2.7846759488003614,-0.08717522577267119,7.9901027712964945
+adaptive_peers,gain_vs_persistence,13.127957565444916,-45.847895051244876,74.03072170046147
+adaptive_peers,changed_hours,0.35,0.0,0.75
+fixed,gain_vs_frozen,3.013812067272897,0.0,9.041436201818692
+fixed,gain_vs_persistence,49.14426050324521,-17.015942203532262,106.03705485520388
+fixed,changed_hours,0.1,0.0,0.3
+switch,gain_vs_frozen,4.019414875554128,0.0,12.058244626662383
+switch,gain_vs_persistence,45.191963047463204,-20.09463408410921,102.77068124224311
+switch,changed_hours,0.15,0.0,0.45
+adaptive_peers,peer_changed_commands_per_day,0.0,0.0,0.0

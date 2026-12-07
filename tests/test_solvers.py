@@ -135,3 +135,22 @@ def test_representative_cells_have_no_simultaneous_operation() -> None:
         result = solve_cell(episode, cell, _config())
         assert not np.any((result.c > 1e-6) & (result.d > 1e-6))
         assert result.q.sum(axis=0).max() <= episode.K + 1e-6
+
+
+def test_reserve_and_wind_outage_in_rolling_game() -> None:
+    cfg = _config()
+    cfg["operating_limits"] = {"a": dict(reserve_mw=.25, soc_floor=.5, outage_from_end=2)}
+    battery = Battery(2, 1, 1, 1, 0, 1)
+    ep = Episode.from_arrays([[1., 1., 1.], [1., 1., 1.]],
+        agents=[Agent("a", 1, battery), Agent("b", 1, battery)],
+        pi_RT=[5., 80., 0.], K=5., cfg=cfg)
+    constrained = solve_cell(ep, "D_P_EQ_FULL", cfg)
+    assert constrained.soc[0,1:].min() >= .5-1e-7
+    assert constrained.d[0].max() <= .75+1e-7
+    assert abs(constrained.r_planned[0,1]-1.) < 1e-7
+    assert constrained.q[0,1] > 0  # Wind is offline; the battery can still export.
+    assert constrained.q[1,1] > 1
+    cfg["operating_limits"]["a"]["soc_floor"] = 0
+    relaxed = solve_cell(ep, "D_P_EQ_FULL", cfg)
+    assert relaxed.soc[0,2] < constrained.soc[0,2]-.1
+    assert relaxed.soc[0,-1] >= battery.soc0-1e-7

@@ -2,6 +2,8 @@
 
 This repository compares centralized and decentralized operation of wind–battery resources sharing a point of interconnection (POI). The experiment varies foresight, overflow-charge allocation, and access to other owners' planned injections. It measures their effects on realized operating value, curtailment, battery use, and attempted POI overflow.
 
+[Study results: coordination, information, opponent learning and compliance](docs/study_results.md)
+
 ## 1. Experiment
 
 | Item | Base case |
