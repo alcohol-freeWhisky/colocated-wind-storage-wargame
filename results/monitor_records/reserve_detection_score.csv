@@ -1,0 +1,4 @@
+target,unit,TP,FN,FP,TN,sensitivity,specificity,reserve_floor_mwh,meter_tolerance_mwh
+relaxed-arm label,hour,141,339,0,480,0.29375,1.0,6.215781995661605,4.2982132499999995e-05
+relaxed-arm label,day,19,1,0,20,0.95,1.0,6.215781995661605,4.2982132499999995e-05
+measured reserve shortfall,hour,141,0,0,819,1.0,1.0,6.215781995661605,4.2982132499999995e-05

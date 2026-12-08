@@ -894,3 +894,257 @@ The repository's separate forecast-residual monitor uses threshold grids, withho
 | Proposed reserve extension | (51)–(71), one selected farm and full-record enforcement |
 
 The original 14-case outputs remain the baseline. New outputs should identify the objective, predictor, farm set, foresight view, connection limit, reserve commitment, and enforcement parameter so that each comparison changes only its named treatment.
+
+## 10. First implemented learning experiment
+
+`code/scripts/08_learning_experiment.py` implements the deterministic ZERO,
+PERSIST, FIT and conditional ORACLE comparisons in Section 6. The five farms
+rotate as focal operator against four fixed reference policies. The 30/10/20
+chronological split, actual accepted-export objective, zero overflow charge,
+censored forecast training and common threshold-policy class are used.
+
+The threshold actions in (45)–(46) receive a common terminal-viability projection:
+
+$$
+L_{it}=\left[s_{i0}-\eta_c\Delta t\sum_{u=t+1}^{T-1}\min(P_i,W_{iu})\right]_+,
+$$
+
+$$
+c_{it}\leftarrow\max\left(c_{it},\frac{[L_{it}-s_{it}]_+}{\eta_c\Delta t}\right),
+\qquad
+d_{it}\leftarrow\begin{cases}
+0,&c_{it}>0,\\
+\min(d_{it},\eta_d[s_{it}-L_{it}]_+/\Delta t),&c_{it}=0.
+\end{cases}
+$$
+
+Charging is bounded by available wind, power, and battery headroom. The actual
+SOC is at least the planned next SOC after a proportional cut cancels discharge,
+so this projection preserves the daily return target during execution. It is
+applied to reference opponents and all forecasting treatments.
+
+The first experiment uses deterministic forecasts, frozen training coefficients,
+and treatment-specific observable test histories. Scenario sampling, online
+coefficient refitting, and simultaneous adaptation of all five controllers are
+subsequent comparisons. Results and forecast errors at every lead are in
+[`results/learning/report.md`](../results/learning/report.md).
+
+## 11. Simultaneous aggregate learning
+
+`09_simultaneous_learning.py` runs all five forecasting owners together. At each
+hour, every owner selects its first action from its pre-action history; the five
+actions are executed jointly. No within-hour best-response signal is exchanged.
+The objective, controller and physical equations are those of Section 10.
+
+The simultaneous cases are ZERO, PERSIST, FIT_FROZEN and FIT_ONLINE. Frozen
+coefficients are the training fit selected in the original validation experiment.
+For a test day $\ell$, online coefficients solve (39) using
+
+$$
+\mathcal D_{i,\ell}^{online}=\mathcal D_i^{train}
+\cup\bigcup_{m<\ell,\ m\in\mathcal L_{test}}\mathcal D_{i,m}^{observable}.
+$$
+
+A forecast-origin sample enters this set only after its target interval has
+finished. Daily refitting excludes the current day's observations. Physical SOC
+resets each day; the observable request history and online dataset persist.
+All methods start with the same training/validation pilot history. The results
+use 20 paired test days and 1,000 day-bootstrap replicates with seed 6974.
+
+See [`learning_simultaneous/report.md`](../results/learning_simultaneous/report.md).
+
+## 12. Hidden rival SOC inference
+
+`10_soc_learning.py` runs a separate particle-filter comparison after Section 11.
+Each owner estimates four rivals' SOC and policy types. Own wind supplies a
+correlated wind proxy; private rival wind and SOC enter only evaluator scores.
+
+For particle $m$, rival $j$ and observing owner $i$, the wind model is
+
+$$
+e_{ij,t}^{(m)}=\rho^W e_{ij,t-1}^{(m)}+
+\sigma^W\sqrt{1-(\rho^W)^2}\,\xi_{ij,t}^{(m)},\qquad \xi\sim\mathcal N(0,1),
+$$
+
+$$
+W_{j,t}^{(m)}=N_j\operatorname{clip}\left(W_{it}/N_i+e_{ij,t}^{(m)},0,1.2\right).
+$$
+
+A particle contains $s_{j,t}^{(m)}$, wind error, and a threshold-policy index
+$\theta_j^{(m)}$. The initial SOC is the known daily reset value $0.5E_j$.
+Initial policy indices are uniform over finite threshold controllers from the
+common candidate library. At each interval an index is replaced by another
+uniform draw with probability $p^{change}$. The modeled policy is an approximation
+to adaptive rivals. Within each particle, rival dispatch uses (44)–(47), the
+terminal projection of Section 10, and the common realization map. SOC evolves as
+
+$$
+s_{j,t+1}^{(m)}=s_{jt}^{(m)}+\eta_c\widetilde c_{jt}^{(m)}\Delta t
+-\widetilde d_{jt}^{(m)}\Delta t/\eta_d.
+$$
+
+Current owner actions in the filter update are the owner's actual chosen actions.
+Future forecast rollouts use the particle policy model and the owner's known
+wind trajectory. They return
+
+$$
+\widehat Q_{-i,t\mid h}^{SOC}=\sum_m\omega_{ih}^{(m)}Q_{-i,t\mid h}^{(m)}.
+$$
+
+Let $y_{it}$ be the exact inferred aggregate in (33), $u_{it}=K-q_{it}$ the upper
+bound in (34), and $\sigma_i^{model}=\sigma^{obs}\sum_{j\ne i}N_j$. The likelihood is
+
+$$
+L_{it}^{(m)}\propto
+\begin{cases}
+\exp\left[-(y_{it}-Q_{-i,t}^{(m)})^2/(2(\sigma_i^{model})^2)\right],&\text{exact aggregate},\\
+\Phi\left((u_{it}-Q_{-i,t}^{(m)})/\sigma_i^{model}\right),&\text{upper bound},\\
+1,&\text{no informative own request}.
+\end{cases}
+$$
+
+Here $\Phi$ is the standard-normal distribution function. Its scale represents
+proxy-model error; own metering remains exact.
+
+$$
+\omega_{i,t+1}^{(m)}=
+\frac{\omega_{it}^{(m)}L_{it}^{(m)}}{\sum_n\omega_{it}^{(n)}L_{it}^{(n)}},
+\qquad ESS_{it}=\frac1{\sum_m(\omega_{it}^{(m)})^2}.
+$$
+
+Use systematic resampling when $ESS<M/2$. Resampling selects SOC, wind errors,
+and policy indices together, then resets weights to $1/M$.
+
+| Case | Observation conditioning | Rival SOC carried forward |
+|---|---|---|
+| SOC_PRIOR | No | Model transition |
+| SOC_FILTER | Exact aggregate / bound likelihood | Posterior model transition |
+| SOC_RESET | Same likelihood as SOC_FILTER | Reset to $0.5E_j$ each interval |
+| PERSIST | Aggregate request persistence | No hidden-state model |
+| FIT_FROZEN | Original fitted aggregate predictor | No hidden-state model |
+
+All five owners act simultaneously in each case. The particle forecasts feed the
+same candidate controller, so the contrasts isolate the forecasting model.
+
+| Parameter | Value | Status |
+|---|---|---|
+| Particles per owner $M$ | 128 | Chosen |
+| Wind error $\sigma^W$ | 0.15 in capacity-factor units | Chosen proxy uncertainty |
+| Wind persistence $\rho^W$ | 0.8 | Chosen |
+| Wind proxy clipping | $[0,1.2]$ times $N_j$ | Chosen |
+| Likelihood scale $\sigma^{obs}$ | 0.05 of rival nameplate | Chosen model-error scale |
+| Policy replacement probability | 0.05 per interval | Chosen |
+| Resampling threshold | $M/2$ | Chosen |
+| Seeds | 6974, 6975, 6976 | Declared before testing |
+| Test dates | April 11–30, 2025 | Same 20-day split |
+
+Score individual and aggregate SOC before the current action, excluding the known
+hour-0 state. Compare SOC_FILTER with both SOC_PRIOR and SOC_RESET. Average seeds
+within each operating day before paired economic bootstrap comparisons; calculate
+prediction RMSE from seed-level errors before averaging.
+
+See [`learning_soc/report.md`](../results/learning_soc/report.md). This experiment
+estimates hidden rival storage states; the separate reserve-compliance model in
+Section 7 is unchanged.
+
+## 13. Direct battery control and reinforcement learning
+
+`11_rl_dispatch.py` compares direct battery dynamic programming with independent
+Double DQN. Both use signed battery commands
+
+$$
+a_{it}^{bat}\in\mathcal U=\lbrace-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1\rbrace.
+$$
+
+Battery commands are named `command` in the implementation.
+A positive command discharges; a negative command charges. Before projection,
+
+$$
+c_{it}=\min\left([-a_{it}^{bat}]_+P_i,W_{it},\frac{E_i-s_{it}}{\eta_c\Delta t}\right),
+\qquad d_{it}=[a_{it}^{bat}]_+P_i.
+$$
+
+Apply the terminal-viability projection in Section 10 and physical bounds.
+Wind curtailment before the POI controller is
+
+$$
+r_{it}=\begin{cases}W_{it}-c_{it},&\pi_t<0,\\0,&\pi_t\ge0.\end{cases}
+$$
+
+All owners choose before joint realization. No extra overflow fee is charged.
+
+### Dynamic-programming control
+
+For an owner-specific rival forecast, write $\mathcal R_i$ for the own executed
+export, discharge and next SOC under the common POI rule. With 81 equally spaced
+SOC grid points, backward recursion is
+
+$$
+V_{i,t}(s)=\max_{a\in\mathcal U}\Big(
+\left[\pi_t\widetilde q_{it}-c_i^{deg}\widetilde d_{it}
+-\epsilon^{act}(c_{it}+d_{it}+r_{it})\right]\Delta t
++V_{i,t+1}(s')\Big),
+$$
+
+$$
+(\widetilde q_{it},\widetilde d_{it},s')=
+\mathcal R_i(s,a,W_{it},\widehat Q_{-i,t\mid h}),
+\qquad
+V_{iT}(s)=\begin{cases}0,&s\ge s_{i0},\\-\infty,&s<s_{i0}.\end{cases}
+$$
+
+Use linear interpolation between SOC grid values and execute only the first
+command. DP_PERSIST and DP_FIT differ only in the aggregate rival forecast.
+The implementation uses a finite terminal rejection value of $-10^9$ dollars;
+executed terminal SOC is independently checked.
+
+### Independent Double DQN
+
+Each owner has its own 17-input, 48-hidden-unit tanh Q network and nine outputs.
+Inputs contain own SOC, current and remaining own wind summaries, current and
+remaining price summaries, time, battery/wind ratio, last inferred rival
+request, and observation age. Cross-owner inputs and weights are separate.
+DQN_NO_RIVAL masks the last-request and age inputs. DQN_HISTORY retains them.
+
+The monetary reward is $R_{it}^{RL}=\pi_t^{RT}\widetilde q_{it}-c_i^{deg}\widetilde d_{it}$
+for the one-hour interval. Training uses
+
+$$
+\bar R_{it}^{RL}=\frac{R_{it}^{RL}-B_{it}^{0}}{100N_i},\qquad
+B_{it}^{0}=\pi_t^{RT}\min\left(W_{it},K\frac{N_i}{\sum_jN_j}\right).
+$$
+
+The baseline $B_{it}^{0}$ is independent of actions. Subtraction and positive
+owner-specific scaling preserve each owner's expected-return ordering.
+The state $o_{it}$ contains the owner's permitted observations. The target is
+
+$$
+y_{it}=\bar R_{it}^{RL}+\gamma(1-\mathrm{done}_t)
+Q_{\theta_i^-}\left(o_{i,t+1},\arg\max_aQ_{\theta_i}(o_{i,t+1},a)\right).
+$$
+
+Minimize Huber loss with threshold 1 on $Q_{\theta_i}(o_{it},a_{it}^{bat})-y_{it}$.
+Transitions contain actual simultaneous training interaction. Each owner updates
+from its own reward and features. Replay does not include validation or
+retrospective-evaluation days.
+
+| Parameter | Value | Source |
+|---|---|---|
+| Hidden units | 48, tanh | Chosen |
+| Replay size | 20,000 joint transitions, separate owner fields | Chosen |
+| Batch size | 64 | Chosen |
+| Optimizer | Adam; learning rate 0.001 | Chosen |
+| Adam coefficients | 0.9, 0.999; denominator epsilon $10^{-8}$ | Chosen |
+| Discount $\gamma$ | 1 | Daily finite horizon |
+| Target refresh | Every 100 gradient updates | Chosen |
+| Warmup | 256 transitions | Chosen |
+| Updates | One per simulated hour | Chosen |
+| Exploration | Linear decay 0.8 to 0.05 | Chosen |
+| Training | 600 randomly sampled March episodes per seed and ablation | Existing training days |
+| Validation | Every 100 episodes, April 1–10 | Existing validation days |
+| Seeds | 6974, 6975, 6976 | Declared |
+| Output | `results/learning_rl/` | Separate study |
+
+Checkpoint selection uses validation system margin. April 11–30 was already
+examined in earlier studies and is now retrospective evaluation. New data are
+required for a fresh holdout estimate.
