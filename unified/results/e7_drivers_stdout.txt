@@ -1,0 +1,46 @@
+/Users/nacevedo/miniconda3/envs/data-center-jupyter/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/Users/nacevedo/miniconda3/envs/data-center-jupyter/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+== Violating hours (deviator SOC below floor after the hour) ==
+mech                             NC       C0       C1   PR-R1a   PR-R2a
+viol_h_per_opday              8.837    5.450    5.640    3.593    3.160
+price_viol                   25.992   34.177   33.539   48.797   50.601
+price_all                    25.261   25.261   25.261   25.261   25.261
+binding_share_viol            0.000    0.124    0.281    0.175    0.114
+binding_share_all             0.000    0.271    0.384    0.376    0.373
+deficit_share_binding         0.000    0.112    0.264    0.143    0.092
+extra_dis_h                 410.000  314.000  300.000  439.000  290.000
+price_extra                  67.731   76.790   77.433   68.763   82.283
+binding_share_extra           0.000    0.006    0.160    0.476    0.252
+extra_dis_while_curt_share    0.000    0.029    0.084    0.261    0.020
+later_min_price_viol          2.439    5.419    4.942   10.710   11.202
+
+== Source of the private gain G = V_rel - U_L (mean per operator-day, $) ==
+              G  gain_sysenergy  gain_from_rivals  gain_degradation  share_from_rivals
+mech                                                                                  
+C0      121.080         146.161             0.000           -25.081              0.000
+C1      124.827         142.119             9.163           -26.455              0.073
+NC      143.870         183.963             0.000           -40.093              0.000
+PR-R1a  119.786         138.668            12.296           -31.178              0.103
+PR-R2a  130.914         131.194            23.907           -24.187              0.183
+
+== Daily drivers: correlation of total daily G_viol (sum over k) with daily max price and binding hours of a^L ==
+  NC      corr(G_viol, max price) = +0.90   corr(G_viol, binding share) = +nan   top-day share 0.17
+  C0      corr(G_viol, max price) = +0.88   corr(G_viol, binding share) = -0.39   top-day share 0.20
+  C1      corr(G_viol, max price) = +0.89   corr(G_viol, binding share) = -0.46   top-day share 0.19
+  PR-R1a  corr(G_viol, max price) = +0.90   corr(G_viol, binding share) = -0.47   top-day share 0.22
+  PR-R2a  corr(G_viol, max price) = +0.90   corr(G_viol, binding share) = -0.47   top-day share 0.24
+
+== Operator size: mean G, G_flex, G_viol per MW of battery power ($/MW-day) ==
+          N                             G_perMW                             flex_perMW                         viol_perMW                             from_rivals_perMW                         
+mech     C0     C1     NC PR-R1a PR-R2a      C0     C1     NC PR-R1a PR-R2a         C0   C1   NC PR-R1a PR-R2a         C0     C1     NC PR-R1a PR-R2a                C0    C1   NC PR-R1a PR-R2a
+op                                                                                                                                                                                              
+1     16.00  16.00  16.00  16.00  16.00   10.87  11.15  12.50  11.43  12.22        0.0  0.0  0.0   0.84   2.74      10.87  11.15  12.50  10.58   9.46               0.0  1.05  0.0   2.56   2.86
+2     98.81  98.81  98.81  98.81  98.81    6.82   7.41   8.75   7.06   7.75        0.0  0.0  0.0   0.44   1.81       6.82   7.41   8.75   6.61   5.94               0.0 -0.00  0.0   0.06   0.90
+3     88.80  88.80  88.80  88.80  88.80    8.08   8.06   9.34   7.58   8.32        0.0  0.0  0.0   0.50   1.98       8.08   8.06   9.34   7.08   6.33               0.0  0.86  0.0   0.45   1.47
+4     38.70  38.70  38.70  38.70  38.70    7.70   7.76   8.82   7.45   8.25        0.0  0.0  0.0   0.71   2.57       7.70   7.76   8.82   6.74   5.68               0.0  0.59  0.0   1.63   2.22
+5     19.27  19.27  19.27  19.27  19.27   11.61  11.70  12.70  11.59  12.37        0.0  0.0  0.0   0.88   2.82      11.61  11.70  12.70  10.69   9.53               0.0  2.18  0.0   3.21   3.15
+
+== Marginal condition, interpretive (§8 of FORMULATION_v2): extra-discharge hours under PR-R1a ==
+  n=439  binding 0.48  mean price 68.8  mean later-min price 12.2  mean request share 0.222

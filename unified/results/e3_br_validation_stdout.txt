@@ -1,0 +1,22 @@
+== A. Closed-form instances ==
+  [PASS] §8.3 violation gain, eta=1.0 gain=70.0000 closed form=70.0000
+  [PASS] binding floor: compliant discharge = s0 - B = 2 MWh d1=2.0000
+  [PASS] §8.3 violation gain, eta=0.922 gain=87.2125 closed form=87.2125
+  [PASS] negative price: nothing exported q=0.0000
+  [PASS] low-then-high price: arbitrage value LB=492.2831 closed=492.2831
+  [PASS] PR2 one-hour closed form: q1 = W + P - H, value = p K q1/(q1+Q2), no executed discharge q1=13.0000 LB=565.2174 closed=565.2174
+  [PASS] PR1 one-hour: same request, 3 MWh really discharged, value = share - degradation LB=535.2174 closed=535.2174
+== B. Randomized two-operator instances: certified BR vs exhaustive grid ==
+  instances x rules x modes = 1152, solver time 14.4 s
+  [PASS] UB valid: max(grid - UB) <= 1e-6 6.82e-13
+  [PASS] LB at least grid optimum: max(grid - LB) <= tol=0.01 7.76e-04
+  [PASS] certified gap: max(UB - LB) <= tol=0.01 9.67e-03
+  [PASS] nesting robust <= actual <= relaxed violations=0
+== C. Real days (10 days x 5 operators, rho = 0.2) ==
+  [PASS] C0: exact LP BR = certified generic BR in robust/actual/relaxed, R1/R2 (V^actual = V^robust) max |diff| = 1.46e-11
+  [PASS] C1: exact LP BR = certified generic BR in robust/actual/relaxed, R1/R2 (V^actual = V^robust) max |diff| = 1.46e-11
+  [PASS] non-binding POI: PR BR = single-operator LP max |diff| = 1.46e-11
+  [PASS] H1: sum of independent C0 best responses = contractual planner B1 max |diff| = 1.46e-11
+
+15/15 checks passed
+ALL E3 CHECKS PASSED
