@@ -1,0 +1,6 @@
+  t=1250 regret/round per learner (mean over seeds/owners): [1077.9  461.9 1500.1   26.2]
+  t=2500 regret/round per learner (mean over seeds/owners): [1015.9  470.6 1466.1   32.9]
+  t=5000 regret/round per learner (mean over seeds/owners): [ 871.9  425.6 1269.6   35.4]
+  t=10000 regret/round per learner (mean over seeds/owners): [ 608.3  345.4 1026.4   40.1]
+  t=20000 regret/round per learner (mean over seeds/owners): [372.5 260.3 750.6  43.4]
+T5 C/S1 f=3l bin: done in 2780s, invariance_max=0.00e+00

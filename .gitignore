@@ -11,3 +11,7 @@ data/interim/
 .DS_Store
 *.egg-info/
 data/raw/eia/eia8602023/
+
+# Large raw downloads: kept on local laptop only
+unified/1st insights/*.zip
+unified/1st insights/*.xlsx
